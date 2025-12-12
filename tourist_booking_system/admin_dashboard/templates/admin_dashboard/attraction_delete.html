@@ -1,0 +1,105 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}删除景点 - {{ attraction.name }}{% endblock %}
+
+{% block content %}
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-trash-alt me-2 text-danger"></i>删除景点
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'admin_dashboard:attraction_detail' attraction.id %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>返回详情
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 删除确认 -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>确认删除
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>警告：</strong>此操作不可逆，删除后景点相关数据将永久丢失！
+                </div>
+
+                <div class="mb-4">
+                    <h5>要删除的景点信息：</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>景点名称：</strong>{{ attraction.name }}</p>
+                            <p><strong>位置：</strong>{{ attraction.location }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>分类：</strong>{{ attraction.category.name|default:"未分类" }}</p>
+                            <p><strong>创建时间：</strong>{{ attraction.created_at|date:"Y-m-d H:i" }}</p>
+                        </div>
+                    </div>
+                    {% if attraction.description %}
+                        <div class="mt-2">
+                            <strong>描述：</strong>
+                            <p class="text-muted">{{ attraction.description|truncatechars:200 }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'admin_dashboard:attraction_detail' attraction.id %}" class="btn btn-secondary me-2">
+                            <i class="fas fa-times me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>确认删除
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 相关信息 -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>相关信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>预约记录</h6>
+                    <p class="text-muted">删除景点后，该景点的所有预约记录也会被删除或受影响。</p>
+                </div>
+
+                <div class="mb-3">
+                    <h6>用户评价</h6>
+                    <p class="text-muted">相关用户评价可能会一并删除。</p>
+                </div>
+
+                <div class="mb-3">
+                    <h6>数据恢复</h6>
+                    <p class="text-muted">删除后无法从系统内恢复，建议先备份数据。</p>
+                </div>
+
+                <div class="alert alert-info" role="alert">
+                    <small>
+                        <i class="fas fa-lightbulb me-1"></i>
+                        如果只是想暂时隐藏景点，建议使用"禁用"功能而不是删除。
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

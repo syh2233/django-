@@ -1,0 +1,105 @@
+/* 自定义样式 */
+
+/* 英雄区域样式 */
+.hero-section {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    margin-top: -56px; /* 抵消导航栏高度 */
+    padding-top: 112px; /* 补充导航栏高度 */
+}
+
+/* 卡片悬停效果 */
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* 导航栏样式 */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+/* 响应式图片 */
+.img-fluid {
+    border-radius: 10px;
+}
+
+/* 页脚样式 */
+footer {
+    margin-top: auto;
+}
+
+/* 按钮样式增强 */
+.btn {
+    border-radius: 25px;
+    padding: 10px 25px;
+    font-weight: 500;
+}
+
+/* 标题样式 */
+.display-4 {
+    font-weight: 700;
+}
+
+/* 特性图标样式 */
+.fas {
+    opacity: 0.8;
+}
+
+/* 搜索框样式 */
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    border-radius: 25px;
+    padding-right: 50px;
+}
+
+.search-box button {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 评分样式 */
+.rating {
+    color: #ffc107;
+}
+
+.rating .far {
+    color: #ddd;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .hero-section {
+        text-align: center;
+        padding-top: 100px;
+    }
+
+    .hero-section .display-4 {
+        font-size: 2.5rem;
+    }
+
+    .hero-section .d-flex {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .hero-section .btn {
+        width: 200px;
+        margin-bottom: 10px;
+    }
+}

@@ -1,0 +1,383 @@
+{% extends 'base.html' %}
+
+{% block title %}旅游景点预约系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+        background-size: cover;
+        background-position: center;
+        color: white;
+        padding: 80px 0;
+    }
+
+    .attraction-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        height: 100%;
+    }
+
+    .attraction-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .attraction-img {
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .rating-stars {
+        color: #ffc107;
+    }
+
+    .badge-new {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #28a745;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+
+    .section-title {
+        position: relative;
+        padding-bottom: 15px;
+        margin-bottom: 40px;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 80px;
+        height: 3px;
+        background: #007bff;
+    }
+
+    .category-card {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        cursor: pointer;
+    }
+
+    .category-card:hover {
+        border-color: #007bff;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+    }
+
+    .featured-card {
+        border: 2px solid #ffc107;
+        position: relative;
+    }
+
+    .featured-card::before {
+        content: '🔥 热门';
+        position: absolute;
+        top: -15px;
+        left: 20px;
+        background: #ffc107;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center">
+                    <h1 class="display-4 fw-bold mb-3">探索美好景点，预约精彩旅程</h1>
+                    <p class="lead">为您提供便捷的在线景点预约服务，让您的旅行更加轻松愉快</p>
+                    <div class="mt-4">
+                        <a href="{% url 'search:home' %}" class="btn btn-light btn-lg me-3">
+                            <i class="fas fa-search me-2"></i>搜索景点
+                        </a>
+                        <a href="#featured" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-star me-2"></i>热门推荐
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container py-5">
+    <!-- 景点类型 -->
+    <section class="mb-5">
+        <h2 class="section-title">景点类型</h2>
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-md-2 mb-3">
+                <a href="{% url 'attractions:category' category.slug %}" class="text-decoration-none">
+                    <div class="card category-card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-{{ category.icon|default:'landmark' }} fa-2x text-primary mb-2"></i>
+                            <h6 class="card-title mb-0">{{ category.name }}</h6>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">暂无景点分类</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- 热门景点推荐 -->
+    <section id="featured" class="mb-5">
+        <h2 class="section-title">热门景点推荐</h2>
+        <div class="row">
+            {% for attraction in featured_attractions %}
+            <div class="col-md-3 mb-4">
+                <div class="card attraction-card h-100 {% if attraction.is_featured %}featured-card{% endif %}">
+                    <div class="position-relative">
+                        {% if attraction.image %}
+                        <img src="{{ attraction.image.url }}" class="card-img-top attraction-img" alt="{{ attraction.name }}">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+                             class="card-img-top attraction-img" alt="{{ attraction.name }}">
+                        {% endif %}
+                        {% if attraction.created_at.date == today %}
+                        <span class="badge-new">NEW</span>
+                        {% endif %}
+                        {% if attraction.category %}
+                        <span class="position-absolute top-0 start-0 m-2 badge bg-primary">
+                            {{ attraction.category.name }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ attraction.name|truncatechars:20 }}</h5>
+                        <p class="card-text text-muted small mb-2">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ attraction.location|truncatechars:25 }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="rating-stars">
+                                <i class="fas fa-star"></i>
+                                <span class="text-dark fw-bold">{{ attraction.rating|default:"4.5" }}</span>
+                            </div>
+                            <span class="text-primary fw-bold">¥{{ attraction.min_price }}</span>
+                        </div>
+                        <p class="card-text small">{{ attraction.description|truncatechars:50 }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'attractions:detail' attraction.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-info-circle me-1"></i>查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">暂无推荐景点，敬请期待！</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- 人气景点 -->
+    <section class="mb-5">
+        <h2 class="section-title">人气景点</h2>
+        <div class="row">
+            {% for attraction in popular_attractions %}
+            <div class="col-md-4 mb-4">
+                <div class="card attraction-card h-100">
+                    <div class="row g-0">
+                        <div class="col-md-5">
+                            {% if attraction.image %}
+                            <img src="{{ attraction.image.url }}" class="img-fluid attraction-img" alt="{{ attraction.name }}" style="height: 100%; object-fit: cover;">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1502602898536-47ad22581b52?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+                                 class="img-fluid attraction-img" alt="{{ attraction.name }}" style="height: 100%; object-fit: cover;">
+                            {% endif %}
+                        </div>
+                        <div class="col-md-7">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ attraction.name }}</h5>
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ attraction.location }}
+                                </p>
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="rating-stars me-3">
+                                        <i class="fas fa-star"></i>
+                                        <span>{{ attraction.rating|default:"4.5" }}</span>
+                                    </div>
+                                    <span class="badge bg-success">热门</span>
+                                </div>
+                                <p class="card-text small">{{ attraction.description|truncatechars:80 }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-primary fw-bold">¥{{ attraction.min_price }}起</span>
+                                    <a href="{% url 'bookings:create' attraction.id %}" class="btn btn-primary btn-sm">
+                                        立即预订
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">暂无热门景点</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- 所有景点 -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">所有景点</h2>
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" id="sort-select" style="width: auto;">
+                    <option value="">默认排序</option>
+                    <option value="?sort=price_low">价格从低到高</option>
+                    <option value="?sort=price_high">价格从高到低</option>
+                    <option value="?sort=rating">评分最高</option>
+                    <option value="?sort=popular">最受欢迎</option>
+                </select>
+                <a href="{% url 'search:home' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-search me-1"></i>高级搜索
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            {% for attraction in results %}
+            <div class="col-md-4 mb-4">
+                <div class="card attraction-card h-100">
+                    <div class="position-relative">
+                        {% if attraction.image %}
+                        <img src="{{ attraction.image.url }}" class="card-img-top attraction-img" alt="{{ attraction.name }}">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+                             class="card-img-top attraction-img" alt="{{ attraction.name }}">
+                        {% endif %}
+                        {% if attraction.category %}
+                        <span class="position-absolute top-0 start-0 m-2 badge bg-primary">
+                            {{ attraction.category.name }}
+                        </span>
+                        {% endif %}
+                        {% if attraction.is_featured %}
+                        <span class="position-absolute top-0 end-0 m-2 badge bg-warning">
+                            <i class="fas fa-star me-1"></i>推荐
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title">{{ attraction.name|truncatechars:25 }}</h5>
+                            <div class="text-warning">
+                                <i class="fas fa-star"></i>
+                                <small>{{ attraction.rating|default:"4.5" }}</small>
+                            </div>
+                        </div>
+                        <p class="card-text text-muted small mb-2">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ attraction.location|truncatechars:30 }}
+                        </p>
+                        <p class="card-text small flex-grow-1">{{ attraction.description|truncatewords:15 }}</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="text-success fw-bold">¥{{ attraction.min_price }}<small class="text-muted">起</small></div>
+                            <div class="text-muted small">
+                                <i class="fas fa-eye me-1"></i>{{ attraction.view_count }}人浏览
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'attractions:detail' attraction.id %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-info-circle me-1"></i>查看详情
+                            </a>
+                            <a href="{% url 'bookings:create' attraction.id %}" class="btn btn-success btn-sm">
+                                <i class="fas fa-calendar-plus me-1"></i>立即预约
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <h5>暂无景点数据</h5>
+                    <p class="mb-0">请先在管理后台添加景点信息</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 分页 -->
+        {% if results.has_other_pages %}
+        <nav aria-label="景点列表分页" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if results.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ results.previous_page_number }}">上一页</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1">上一页</a>
+                    </li>
+                {% endif %}
+
+                {% for num in results.paginator.page_range %}
+                    {% if results.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > results.number|add:'-3' and num < results.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if results.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ results.next_page_number }}">下一页</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1">下一页</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+document.getElementById('sort-select').addEventListener('change', function() {
+    const value = this.value;
+    if (value) {
+        // 添加现有参数
+        const url = new URL(window.location);
+        if (this.value !== '') {
+            url.searchParams.set('sort', this.value.replace('?sort=', ''));
+        }
+        window.location.href = url.toString();
+    }
+});
+</script>
+{% endblock %}

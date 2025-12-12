@@ -1,0 +1,289 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}收入统计 - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-dollar-sign me-2 text-success"></i>收入统计
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'admin_dashboard:statistics' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>返回总览
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+                <i class="fas fa-sync-alt me-1"></i>刷新
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 月度收入统计 -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-calendar-alt me-2"></i>月度收入统计
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if monthly_revenue %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>收入</th>
+                                    <th>趋势</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for revenue in monthly_revenue %}
+                                    <tr>
+                                        <td>{{ revenue.created_at__month }}月</td>
+                                        <td>
+                                            <span class="text-success fw-bold">¥{{ revenue.revenue|default:0 }}</span>
+                                        </td>
+                                        <td>
+                                            {% if revenue.revenue %}
+                                                <i class="fas fa-arrow-up text-success"></i>
+                                            {% else %}
+                                                <i class="fas fa-minus text-muted"></i>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 月度收入趋势图 -->
+                    <div class="mt-4">
+                        <h6 class="text-muted mb-3">月度收入趋势</h6>
+                        <div class="d-flex align-items-end" style="height: 200px; border-left: 2px solid #dee2e6; border-bottom: 2px solid #dee2e6; padding: 10px;">
+                            {% for revenue in monthly_revenue %}
+                                <div class="d-flex flex-column align-items-center mx-2" style="flex: 1;">
+                                    <div class="bg-success" style="height: {% if revenue.revenue %}{{ revenue.revenue|floatformat:0 }}{% else %}2{% endif %}px; width: 40px; min-height: 2px;"
+                                         title="{{ revenue.created_at__month }}月: ¥{{ revenue.revenue|default:0 }}"></div>
+                                    <small class="text-muted mt-1" style="font-size: 11px;">
+                                        {{ revenue.created_at__month }}月
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-chart-line fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">暂无收入数据</p>
+                        <small class="text-muted">只有已完成的预约才会产生收入</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 热门景点收入排行 -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-trophy me-2"></i>热门景点收入排行
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if top_revenue_attractions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>排名</th>
+                                    <th>景点名称</th>
+                                    <th>收入</th>
+                                    <th>占比</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attraction in top_revenue_attractions %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge
+                                                {% if forloop.counter == 1 %}bg-warning text-dark
+                                                {% elif forloop.counter == 2 %}bg-secondary
+                                                {% elif forloop.counter == 3 %}bg-danger
+                                                {% else %}bg-info{% endif %}">
+                                                {{ forloop.counter }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'admin_dashboard:attraction_detail' attraction.pk %}">
+                                                {{ attraction.name }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="text-success fw-bold">¥{{ attraction.revenue|default:0 }}</span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {% if top_revenue_attractions.0.revenue %}
+                                                    {% widthratio attraction.revenue|default:0 top_revenue_attractions.0.revenue 100 %}%
+                                                {% else %}
+                                                    0%
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 收入排行图 -->
+                    <div class="mt-4">
+                        <h6 class="text-muted mb-3">景点收入对比</h6>
+                        {% for attraction in top_revenue_attractions %}
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">{{ attraction.name|truncatechars:15 }}</small>
+                                    <small class="text-success fw-bold">¥{{ attraction.revenue|default:0 }}</small>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    {% if top_revenue_attractions.0.revenue %}
+                                        <div class="progress-bar bg-warning" style="width: {% widthratio attraction.revenue|default:0 top_revenue_attractions.0.revenue 100 %}%"></div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-trophy fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">暂无收入数据</p>
+                        <small class="text-muted">景点收入统计为空</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 收入汇总 -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-success">{{ top_revenue_attractions|length }}</h5>
+                <p class="card-text text-muted">统计景点数</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-warning">
+                    {% if top_revenue_attractions %}
+                        {% for revenue in top_revenue_attractions %}
+                            {% if forloop.first %}¥{{ revenue.revenue|default:0 }}{% endif %}
+                        {% endfor %}
+                    {% else %}
+                        ¥0
+                    {% endif %}
+                </h5>
+                <p class="card-text text-muted">最高收入</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-info">
+                    {% if monthly_revenue %}
+                        {% for revenue in monthly_revenue %}
+                            {% if forloop.last %}¥{{ revenue.revenue|default:0 }}{% endif %}
+                        {% endfor %}
+                    {% else %}
+                        ¥0
+                    {% endif %}
+                </h5>
+                <p class="card-text text-muted">最新月收入</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-primary">
+                    {% if monthly_revenue %}
+                        ¥0
+                    {% else %}
+                        ¥0
+                    {% endif %}
+                </h5>
+                <p class="card-text text-muted">总收入</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 收入说明 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>统计说明
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">统计范围</h6>
+                        <ul class="mb-3">
+                            <li>仅统计已完成预约的收入</li>
+                            <li>月度收入按预约创建时间统计</li>
+                            <li>景点收入包含所有已完成预约</li>
+                            <li>数据实时更新</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">快速操作</h6>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'admin_dashboard:booking_list' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-calendar-check me-2"></i>查看预约列表
+                            </a>
+                            <a href="{% url 'admin_dashboard:attraction_list' %}" class="btn btn-outline-success">
+                                <i class="fas fa-map-marked-alt me-2"></i>管理景点
+                            </a>
+                            <a href="{% url 'admin_dashboard:statistics' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-chart-bar me-2"></i>返回统计总览
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 为趋势图和进度条添加悬停效果
+    const elements = document.querySelectorAll('.bg-success[title], .progress-bar');
+    elements.forEach(element => {
+        element.style.cursor = 'pointer';
+        element.addEventListener('mouseenter', function() {
+            this.style.opacity = '0.8';
+        });
+        element.addEventListener('mouseleave', function() {
+            this.style.opacity = '1';
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

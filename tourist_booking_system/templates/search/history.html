@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}搜索历史 - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<!-- 消息显示 -->
+{% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+<div class="container mt-4">
+    <!-- 页面标题 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold">搜索历史</h1>
+            <p class="lead">查看您的搜索记录</p>
+        </div>
+    </div>
+
+    <!-- 搜索历史列表 -->
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            {% if history %}
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">最近搜索记录</h6>
+                        <div>
+                            <form action="{% url 'search:clear_history' %}" method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger me-2"
+                                        onclick="return confirm('确定要清空所有搜索历史吗？')">
+                                    <i class="fas fa-trash me-1"></i>清空历史
+                                </button>
+                            </form>
+                            <a href="{% url 'search:search' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-search me-1"></i>新搜索
+                            </a>
+                        </div>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        {% for item in history %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="{% url 'search:search' %}?q={{ item.query }}"
+                                       class="text-decoration-none">
+                                        <i class="fas fa-history me-2"></i>{{ item.query }}
+                                    </a>
+                                    <small class="text-muted d-block ms-4">
+                                        {{ item.created_at|date:"Y-m-d H:i" }} - 找到 {{ item.results_count }} 个结果
+                                    </small>
+                                </div>
+                                <small class="text-muted">{{ item.created_at|timesince }}前</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-history fa-3x mb-3"></i>
+                    <h5>暂无搜索历史</h5>
+                    <p class="mb-3">您还没有进行过搜索</p>
+                    <a href="{% url 'search:search' %}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>开始搜索
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- 操作按钮 -->
+            <div class="text-center mt-4">
+                <a href="{% url 'search:popular' %}" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-fire me-2"></i>热门搜索
+                </a>
+                <a href="{% url 'attractions:list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-list me-2"></i>景点列表
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

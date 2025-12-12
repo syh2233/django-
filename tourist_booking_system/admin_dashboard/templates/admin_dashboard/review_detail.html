@@ -1,0 +1,266 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}评价详情 #{{ review.id }} - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-star me-2 text-warning"></i>评价详情 #{{ review.id }}
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'admin_dashboard:review_list' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>返回列表
+            </a>
+            {% if not review.is_approved %}
+                <a href="{% url 'admin_dashboard:review_approve' review.pk %}" class="btn btn-sm btn-success">
+                    <i class="fas fa-check me-1"></i>通过评价
+                </a>
+                <a href="{% url 'admin_dashboard:review_reject' review.pk %}" class="btn btn-sm btn-warning">
+                    <i class="fas fa-times me-1"></i>拒绝评价
+                </a>
+            {% endif %}
+            <a href="{% url 'admin_dashboard:review_delete' review.pk %}" class="btn btn-sm btn-danger"
+               onclick="return confirm('确定要删除这个评价吗？')">
+                <i class="fas fa-trash me-1"></i>删除评价
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 评价信息 -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>评价信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>评价编号:</strong> #{{ review.id }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>评价状态:</strong>
+                        {% if review.is_approved %}
+                            <span class="badge bg-success">已通过</span>
+                        {% else %}
+                            <span class="badge bg-warning">待审核</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>评价时间:</strong> {{ review.created_at|date:"Y-m-d H:i:s" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>评分:</strong>
+                        <div class="text-warning d-inline-block">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="text-dark ms-1">{{ review.rating }}.0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <strong>评价内容:</strong>
+                        <div class="mt-2 p-3 bg-light rounded">
+                            <p class="mb-0">{{ review.content }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户信息 -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-user me-2"></i>用户信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <div class="avatar-lg bg-info rounded-circle d-flex align-items-center justify-content-center">
+                            <i class="fas fa-user fa-2x text-white"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <h5>{{ review.user.username }}</h5>
+                        <p class="text-muted mb-1">{{ review.user.email }}</p>
+                        <p class="mb-0">
+                            <small class="text-muted">注册时间: {{ review.user.date_joined|date:"Y-m-d" }}</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 景点信息 -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-map-marked-alt me-2"></i>景点信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        {% if review.attraction.image %}
+                            <img src="{{ review.attraction.image.url }}"
+                                 alt="{{ review.attraction.name }}"
+                                 class="img-fluid rounded">
+                        {% else %}
+                            <div class="avatar-lg bg-light rounded-circle d-flex align-items-center justify-content-center">
+                                <i class="fas fa-image fa-2x text-muted"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-9">
+                        <h5>{{ review.attraction.name }}</h5>
+                        <p class="text-muted mb-2">{{ review.attraction.location }}</p>
+                        <p class="mb-1">
+                            <span class="badge bg-primary">{{ review.attraction.category.name }}</span>
+                            {% if review.attraction.is_featured %}
+                                <span class="badge bg-warning">热门</span>
+                            {% endif %}
+                        </p>
+                        <p class="mb-0">{{ review.attraction.description|truncatechars:200 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- 评价状态管理 -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>状态管理
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">当前状态:</label>
+                    <div>
+                        {% if review.is_approved %}
+                            <span class="badge bg-success fs-6">已通过</span>
+                        {% else %}
+                            <span class="badge bg-warning fs-6">待审核</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    {% if not review.is_approved %}
+                        <a href="{% url 'admin_dashboard:review_approve' review.pk %}" class="btn btn-success">
+                            <i class="fas fa-check me-2"></i>通过评价
+                        </a>
+                        <a href="{% url 'admin_dashboard:review_reject' review.pk %}" class="btn btn-warning">
+                            <i class="fas fa-times me-2"></i>拒绝评价
+                        </a>
+                    {% else %}
+                        <a href="{% url 'admin_dashboard:review_reject' review.pk %}" class="btn btn-warning">
+                            <i class="fas fa-times me-2"></i>设为待审核
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 快速操作 -->
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>快速操作
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'admin_dashboard:user_detail' review.user.pk %}" class="btn btn-outline-info">
+                        <i class="fas fa-user me-2"></i>查看用户
+                    </a>
+                    <a href="{% url 'admin_dashboard:attraction_detail' review.attraction.pk %}" class="btn btn-outline-primary">
+                        <i class="fas fa-map-marked-alt me-2"></i>查看景点
+                    </a>
+                    <a href="{% url 'admin_dashboard:review_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-list me-2"></i>评价列表
+                    </a>
+                    <a href="mailto:{{ review.user.email }}" class="btn btn-outline-primary">
+                        <i class="fas fa-envelope me-2"></i>联系用户
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 评价统计 -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>评价统计
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="text-warning" style="font-size: 2rem;">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <h4 class="mt-2">{{ review.rating }}.0 <small class="text-muted">分</small></h4>
+                </div>
+
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h6 class="text-info mb-1">{{ review.attraction.review_set.count }}</h6>
+                        <small class="text-muted">景点总评价</small>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-success mb-1">{{ review.user.review_set.count }}</h6>
+                        <small class="text-muted">用户总评价</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 危险操作 -->
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>危险操作
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-exclamation-triangle me-2"></i>警告
+                    </h6>
+                    <p class="mb-0">删除操作不可恢复，请谨慎操作！</p>
+                </div>
+
+                <a href="{% url 'admin_dashboard:review_delete' review.pk %}"
+                   class="btn btn-danger w-100"
+                   onclick="return confirm('确定要删除这个评价吗？此操作不可恢复！')">
+                    <i class="fas fa-trash me-2"></i>删除评价
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

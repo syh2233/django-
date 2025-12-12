@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}编辑评价 - {{ review.attraction.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'attractions:list' %}">首页</a></li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'attractions:detail' review.attraction.pk %}">{{ review.attraction.name }}</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'reviews:detail' review.pk %}">评价详情</a>
+            </li>
+            <li class="breadcrumb-item active">编辑评价</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>编辑评价
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- 景点信息 -->
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <h6 class="text-muted mb-2">评价景点</h6>
+                        <h5 class="mb-2">{{ review.attraction.name }}</h5>
+                        <p class="text-muted mb-0">{{ review.attraction.location }}</p>
+                    </div>
+
+                    <!-- 当前评价信息 -->
+                    <div class="mb-4 p-3 border rounded">
+                        <h6 class="text-muted mb-3">当前评价内容</h6>
+                        <div class="mb-3">
+                            <strong>当前评分：</strong>
+                            <span class="ms-2">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="fas fa-star text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-star text-muted"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="ms-1">{{ review.rating }}/5</span>
+                            </span>
+                        </div>
+                        <div>
+                            <strong>当前内容：</strong>
+                            <p class="mt-2 mb-0 p-2 bg-light rounded">{{ review.content }}</p>
+                        </div>
+                    </div>
+
+                    <!-- 编辑表单 -->
+                    <form method="post" id="editReviewForm">
+                        {% csrf_token %}
+
+                        <!-- 评分 -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-star me-2 text-warning"></i>评分
+                            </label>
+                            <div class="star-rating" id="starRating">
+                                {% for i in "54321" %}
+                                    <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}"
+                                           {% if forloop.counter == 1 %}class="d-none"{% endif %}>
+                                    <label for="star{{ i }}" class="star-label" data-rating="{{ i }}">
+                                        <i class="fas fa-star"></i>
+                                    </label>
+                                {% endfor %}
+                                <div class="star-display">
+                                    {% for i in "12345" %}
+                                        <i class="far fa-star star-icon" data-value="{{ i }}"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">点击星星选择评分</small>
+                        </div>
+
+                        <!-- 评价内容 -->
+                        <div class="mb-4">
+                            <label for="content" class="form-label fw-bold">
+                                <i class="fas fa-comment me-2"></i>评价内容
+                            </label>
+                            <textarea class="form-control" id="content" name="content" rows="6" required>{{ review.content }}</textarea>
+                            <div class="form-text">
+                                请详细描述您的游览体验，至少10个字符
+                            </div>
+                        </div>
+
+                        <!-- 游览信息 -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="visit_date" class="form-label fw-bold">
+                                    <i class="fas fa-calendar me-2"></i>游览日期
+                                </label>
+                                <input type="date" class="form-control" id="visit_date" name="visit_date"
+                                       value="{% if review.visit_date %}{{ review.visit_date|date:'Y-m-d' }}{% endif %}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="visit_type" class="form-label fw-bold">
+                                    <i class="fas fa-users me-2"></i>游览类型
+                                </label>
+                                <select class="form-select" id="visit_type" name="visit_type">
+                                    <option value="">请选择</option>
+                                    <option value="solo" {% if review.visit_type == 'solo' %}selected{% endif %}>独自游</option>
+                                    <option value="couple" {% if review.visit_type == 'couple' %}selected{% endif %}>情侣游</option>
+                                    <option value="family" {% if review.visit_type == 'family' %}selected{% endif %}>家庭游</option>
+                                    <option value="friends" {% if review.visit_type == 'friends' %}selected{% endif %}>朋友游</option>
+                                    <option value="business" {% if review.visit_type == 'business' %}selected{% endif %}>商务游</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 按钮组 -->
+                        <div class="d-flex justify-content-between gap-2">
+                            <a href="{% url 'reviews:detail' review.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>取消
+                            </a>
+                            <div>
+                                <a href="{% url 'reviews:delete' review.pk %}" class="btn btn-outline-danger me-2">
+                                    <i class="fas fa-trash me-2"></i>删除评价
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>保存修改
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.card-header {
+    border-radius: 16px 16px 0 0 !important;
+    border-bottom: none;
+    font-weight: 600;
+}
+
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    content: ">";
+    color: #6c757d;
+}
+
+/* 星级评分样式 */
+.star-rating {
+    position: relative;
+    display: inline-block;
+}
+
+.star-display {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+
+.star-icon {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.star-icon:hover {
+    color: #ffc107;
+    transform: scale(1.1);
+}
+
+.star-icon.active {
+    color: #ffc107;
+}
+
+.star-label {
+    display: none;
+}
+
+.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stars = document.querySelectorAll('.star-icon');
+    const currentRating = {{ review.rating }};
+
+    // 设置初始评分
+    updateStars(currentRating);
+    document.getElementById('star' + currentRating).checked = true;
+
+    // 星星点击事件
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = parseInt(this.dataset.value);
+            document.getElementById('star' + rating).checked = true;
+            updateStars(rating);
+        });
+
+        star.addEventListener('mouseenter', function() {
+            const rating = parseInt(this.dataset.value);
+            updateStars(rating);
+        });
+    });
+
+    document.querySelector('.star-rating').addEventListener('mouseleave', function() {
+        const checkedRating = document.querySelector('input[name="rating"]:checked');
+        if (checkedRating) {
+            updateStars(parseInt(checkedRating.value));
+        } else {
+            updateStars(0);
+        }
+    });
+
+    function updateStars(rating) {
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.add('active');
+                star.classList.remove('far');
+                star.classList.add('fas');
+            } else {
+                star.classList.remove('active');
+                star.classList.remove('fas');
+                star.classList.add('far');
+            }
+        });
+    }
+
+    // 表单验证
+    document.getElementById('editReviewForm').addEventListener('submit', function(e) {
+        const content = document.getElementById('content').value.trim();
+        const rating = document.querySelector('input[name="rating"]:checked');
+
+        if (!rating) {
+            e.preventDefault();
+            alert('请选择评分！');
+            return false;
+        }
+
+        if (content.length < 10) {
+            e.preventDefault();
+            alert('评价内容至少需要10个字符！');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}删除评价 #{{ review.id }} - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-trash me-2 text-danger"></i>删除评价
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'admin_dashboard:review_detail' review.pk %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>返回详情
+            </a>
+            <a href="{% url 'admin_dashboard:review_list' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-list me-1"></i>评价列表
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 删除确认 -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>删除确认
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger" role="alert">
+                    <h4 class="alert-heading">
+                        <i class="fas fa-exclamation-triangle me-2"></i>警告：此操作不可恢复！
+                    </h4>
+                    <p>您即将删除用户 <strong>{{ review.user.username }}</strong> 对景点 <strong>{{ review.attraction.name }}</strong> 的评价，此操作将永久删除以下数据：</p>
+                    <ul>
+                        <li>评价内容和评分</li>
+                        <li>评价时间记录</li>
+                        <li>相关的统计数据</li>
+                    </ul>
+                    <hr>
+                    <p class="mb-0">请确认您真的要执行此操作。</p>
+                </div>
+
+                <!-- 评价信息预览 -->
+                <div class="card bg-light mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>即将删除的评价信息
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p><strong>评价编号:</strong> #{{ review.id }}</p>
+                                <p><strong>用户:</strong> {{ review.user.username }}</p>
+                                <p><strong>景点:</strong> {{ review.attraction.name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>评分:</strong>
+                                    <span class="text-warning">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        {{ review.rating }}.0
+                                    </span>
+                                </p>
+                                <p><strong>评价时间:</strong> {{ review.created_at|date:"Y-m-d H:i:s" }}</p>
+                                <p><strong>状态:</strong>
+                                    {% if review.is_approved %}
+                                        <span class="badge bg-success">已通过</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">待审核</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <p><strong>评价内容:</strong></p>
+                                <div class="p-3 bg-white rounded border">
+                                    <p class="mb-0">{{ review.content }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 影响说明 -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card text-center border-warning">
+                            <div class="card-body">
+                                <h5 class="text-warning">-</h5>
+                                <small class="text-muted">景点平均评分</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center border-info">
+                            <div class="card-body">
+                                <h5 class="text-info">-1</h5>
+                                <small class="text-muted">用户评价数</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center border-danger">
+                            <div class="card-body">
+                                <h5 class="text-danger">1</h5>
+                                <small class="text-muted">评价将被删除</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 删除表单 -->
+                <form method="post" id="deleteForm">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'admin_dashboard:review_detail' review.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>取消
+                        </a>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">
+                            <i class="fas fa-trash me-2"></i>确认删除
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- 操作建议 -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>操作建议
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-exclamation-triangle me-2"></i>删除前考虑
+                    </h6>
+                    <ul class="mb-0">
+                        <li>是否可以先拒绝评价而不是删除？</li>
+                        <li>是否已联系用户说明原因？</li>
+                        <li>删除是否会影响景点评分？</li>
+                        <li>是否有其他替代方案？</li>
+                    </ul>
+                </div>
+
+                <div class="d-grid gap-2">
+                    {% if not review.is_approved %}
+                        <a href="{% url 'admin_dashboard:review_reject' review.pk %}" class="btn btn-outline-warning">
+                            <i class="fas fa-times me-2"></i>拒绝评价（推荐）
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'admin_dashboard:review_detail' review.pk %}" class="btn btn-outline-info">
+                        <i class="fas fa-eye me-2"></i>查看详情
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户和景点信息 -->
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>相关信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-muted">评价用户</h6>
+                    <p class="mb-1">
+                        <i class="fas fa-user me-2"></i>{{ review.user.username }}
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-envelope me-2"></i>{{ review.user.email }}
+                    </p>
+                    <small class="text-muted">该用户共 {{ review.user.review_set.count }} 条评价</small>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="text-muted">相关景点</h6>
+                    <p class="mb-1">
+                        <i class="fas fa-map-marked-alt me-2"></i>{{ review.attraction.name }}
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-map-marker me-2"></i>{{ review.attraction.location }}
+                    </p>
+                    <small class="text-muted">该景点共 {{ review.attraction.review_set.count }} 条评价</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 确认删除模态框 -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="confirmDeleteModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>最终确认
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>请输入 <strong>"DELETE"</strong> 来确认删除操作：</p>
+                <input type="text" class="form-control" id="confirmText" placeholder="请输入 DELETE">
+                <small class="text-muted">为了防止误操作，请准确输入 DELETE</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-danger" id="finalDeleteBtn" disabled>
+                    <i class="fas fa-trash me-2"></i>永久删除
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmTextInput = document.getElementById('confirmText');
+    const finalDeleteBtn = document.getElementById('finalDeleteBtn');
+    const deleteForm = document.getElementById('deleteForm');
+
+    // 监听确认输入
+    confirmTextInput.addEventListener('input', function() {
+        if (this.value.trim() === 'DELETE') {
+            finalDeleteBtn.disabled = false;
+            finalDeleteBtn.classList.remove('btn-secondary');
+            finalDeleteBtn.classList.add('btn-danger');
+        } else {
+            finalDeleteBtn.disabled = true;
+            finalDeleteBtn.classList.remove('btn-danger');
+            finalDeleteBtn.classList.add('btn-secondary');
+        }
+    });
+
+    // 最终删除确认
+    finalDeleteBtn.addEventListener('click', function() {
+        if (confirmTextInput.value.trim() === 'DELETE') {
+            // 创建隐藏的提交按钮
+            const submitBtn = document.createElement('button');
+            submitBtn.type = 'submit';
+            submitBtn.style.display = 'none';
+            deleteForm.appendChild(submitBtn);
+
+            // 提交表单
+            submitBtn.click();
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if action == 'create' %}
+        添加景点
+    {% else %}
+        编辑景点 - {{ attraction.name }}
+    {% endif %}
+    - 旅游景点预约系统
+{% endblock %}
+
+{% block content %}
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+        {% if action == 'create' %}
+            添加景点
+        {% else %}
+            编辑景点
+        {% endif %}
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'admin_dashboard:attraction_list' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>返回列表
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 景点表单 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-edit me-2"></i>景点信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <!-- 左侧列 -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">景点名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name"
+                                       value="{% if attraction.name %}{{ attraction.name }}{% endif %}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="category" class="form-label">景点分类</label>
+                                <select class="form-select" id="category" name="category">
+                                    <option value="">请选择分类</option>
+                                    {% for category in categories %}
+                                        <option value="{{ category.id }}"
+                                                {% if attraction.category.id == category.id %}selected{% endif %}>
+                                            {{ category.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="location" class="form-label">景点位置 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="location" name="location"
+                                       value="{% if attraction.location %}{{ attraction.location }}{% endif %}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="opening_hours" class="form-label">开放时间</label>
+                                <input type="text" class="form-control" id="opening_hours" name="opening_hours"
+                                       value="{% if attraction.opening_hours %}{{ attraction.opening_hours }}{% endif %}"
+                                       placeholder="例如：09:00-18:00">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="max_capacity" class="form-label">最大容量</label>
+                                <input type="number" class="form-control" id="max_capacity" name="max_capacity"
+                                       value="{% if attraction.max_capacity %}{{ attraction.max_capacity }}{% endif %}"
+                                       placeholder="每日最大接待人数">
+                            </div>
+                        </div>
+
+                        <!-- 右侧列 -->
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="adult_price" class="form-label">成人票价</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">¥</span>
+                                            <input type="number" class="form-control" id="adult_price" name="adult_price"
+                                                   value="{% if attraction.adult_price %}{{ attraction.adult_price }}{% endif %}"
+                                                   step="0.01" min="0">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="child_price" class="form-label">儿童票价</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">¥</span>
+                                            <input type="number" class="form-control" id="child_price" name="child_price"
+                                                   value="{% if attraction.child_price %}{{ attraction.child_price }}{% endif %}"
+                                                   step="0.01" min="0">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="student_price" class="form-label">学生票价</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">¥</span>
+                                            <input type="number" class="form-control" id="student_price" name="student_price"
+                                                   value="{% if attraction.student_price %}{{ attraction.student_price }}{% endif %}"
+                                                   step="0.01" min="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="min_price" class="form-label">最低价格</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">¥</span>
+                                            <input type="number" class="form-control" id="min_price" name="min_price"
+                                                   value="{% if attraction.min_price %}{{ attraction.min_price }}{% endif %}"
+                                                   step="0.01" min="0">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="max_price" class="form-label">最高价格</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">¥</span>
+                                            <input type="number" class="form-control" id="max_price" name="max_price"
+                                                   value="{% if attraction.max_price %}{{ attraction.max_price }}{% endif %}"
+                                                   step="0.01" min="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="slug" class="form-label">URL别名</label>
+                                <input type="text" class="form-control" id="slug" name="slug"
+                                       value="{% if attraction.slug %}{{ attraction.slug }}{% endif %}"
+                                       placeholder="自动生成，可自定义">
+                                <small class="form-text text-muted">用于生成友好的URL，留空将自动生成</small>
+                            </div>
+
+                            <!-- 复选框选项 -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="is_featured" name="is_featured"
+                                               {% if attraction.is_featured %}checked{% endif %}>
+                                        <label class="form-check-label" for="is_featured">
+                                            推荐景点
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+                                               {% if attraction.is_active %}checked{% endif %}>
+                                        <label class="form-check-label" for="is_active">
+                                            启用状态
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 描述 -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">景点描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="4"
+                                  placeholder="请输入景点详细描述...">{% if attraction.description %}{{ attraction.description }}{% endif %}</textarea>
+                    </div>
+
+                    <!-- 图片上传 -->
+                    <div class="mb-3">
+                        <label for="image" class="form-label">景点图片</label>
+                        <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                        {% if attraction.image %}
+                            <div class="mt-2">
+                                <small class="text-muted">当前图片：</small>
+                                <img src="{{ attraction.image.url }}" alt="{{ attraction.name }}"
+                                     class="img-thumbnail" style="max-height: 100px;">
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'admin_dashboard:attraction_list' %}" class="btn btn-secondary me-2">
+                            <i class="fas fa-times me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>
+                            {% if action == 'create' %}
+                                添加景点
+                            {% else %}
+                                保存修改
+                            {% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 自动生成URL别名
+document.getElementById('name').addEventListener('input', function() {
+    if (!document.getElementById('slug').value) {
+        const slug = this.value.toLowerCase()
+            .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+        document.getElementById('slug').value = slug;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,283 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}景点管理 - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-map-marker-alt me-2 text-primary"></i>景点管理
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'admin_dashboard:attraction_create' %}" class="btn btn-sm btn-primary">
+                <i class="fas fa-plus me-1"></i>添加景点
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+                <i class="fas fa-sync-alt me-1"></i>刷新
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 搜索和筛选 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-5">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control" name="search"
+                                   placeholder="搜索景点名称或位置..." value="{{ search_query }}">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" name="category">
+                            <option value="">所有分类</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" type="submit">
+                            <i class="fas fa-search me-1"></i>搜索
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        {% if search_query or selected_category %}
+                            <a href="{% url 'admin_dashboard:attraction_list' %}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-times me-1"></i>清除筛选
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 景点列表 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>景点列表
+                    <span class="badge bg-secondary ms-2">{{ page_obj.paginator.count }} 个景点</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if page_obj %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>景点名称</th>
+                                    <th>分类</th>
+                                    <th>位置</th>
+                                    <th>价格</th>
+                                    <th>评分</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attraction in page_obj %}
+                                    <tr>
+                                        <td>{{ attraction.id }}</td>
+                                        <td>
+                                            <strong>{{ attraction.name }}</strong>
+                                            {% if attraction.description %}
+                                                <br><small class="text-muted">{{ attraction.description|truncatechars:50 }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attraction.category %}
+                                                <span class="badge bg-info">{{ attraction.category.name }}</span>
+                                            {% else %}
+                                                <span class="text-muted">未分类</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ attraction.location }}</td>
+                                        <td>
+                                            {% if attraction.price %}
+                                                ¥{{ attraction.price }}
+                                            {% else %}
+                                                <span class="text-muted">免费</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attraction.average_rating %}
+                                                <div class="d-flex align-items-center">
+                                                    <span class="text-warning me-1">
+                                                        <i class="fas fa-star"></i>
+                                                    </span>
+                                                    {{ attraction.average_rating|floatformat:1 }}
+                                                    <small class="text-muted">({{ attraction.review_count }})</small>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted">暂无评分</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attraction.is_active %}
+                                                <span class="badge bg-success">启用</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">禁用</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ attraction.created_at|date:"Y-m-d H:i" }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'admin_dashboard:attraction_detail' attraction.id %}"
+                                                   class="btn btn-outline-primary" title="查看详情">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'admin_dashboard:attraction_edit' attraction.id %}"
+                                                   class="btn btn-outline-warning" title="编辑">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                {% if attraction.is_active %}
+                                                    <button type="button" class="btn btn-outline-danger"
+                                                            onclick="confirmDeactivate({{ attraction.id }})" title="禁用">
+                                                        <i class="fas fa-ban"></i>
+                                                    </button>
+                                                {% else %}
+                                                    <button type="button" class="btn btn-outline-success"
+                                                            onclick="confirmActivate({{ attraction.id }})" title="启用">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    {% if page_obj.has_other_pages %}
+                        <nav aria-label="景点列表分页">
+                            <ul class="pagination justify-content-center mt-4">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                                            <i class="fas fa-angle-double-left"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                                            <i class="fas fa-angle-left"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                                            <i class="fas fa-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                                            <i class="fas fa-angle-double-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">暂无景点数据</h4>
+                        <p class="text-muted">
+                            {% if search_query or selected_category %}
+                                没有找到符合条件的景点，
+                                <a href="{% url 'admin_dashboard:attraction_list' %}">查看所有景点</a>
+                            {% else %}
+                                还没有添加任何景点，
+                                <a href="{% url 'admin_dashboard:attraction_create' %}">立即添加第一个景点</a>
+                            {% endif %}
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 确认对话框模态框 -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认操作</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="confirmModalBtn">确认</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDeactivate(attractionId) {
+    const modalBody = `
+        <p>确定要禁用这个景点吗？</p>
+        <p class="text-muted">禁用后，用户将无法预约该景点。</p>
+    `;
+
+    document.getElementById('confirmModalBody').innerHTML = modalBody;
+    document.getElementById('confirmModalBtn').onclick = function() {
+        window.location.href = `/admin_dashboard/attractions/${attractionId}/deactivate/`;
+    };
+
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+function confirmActivate(attractionId) {
+    const modalBody = `
+        <p>确定要启用这个景点吗？</p>
+        <p class="text-muted">启用后，用户将可以预约该景点。</p>
+    `;
+
+    document.getElementById('confirmModalBody').innerHTML = modalBody;
+    document.getElementById('confirmModalBtn').onclick = function() {
+        window.location.href = `/admin_dashboard/attractions/${attractionId}/activate/`;
+    };
+
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+</script>
+{% endblock %}

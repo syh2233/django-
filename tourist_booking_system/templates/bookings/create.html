@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+
+{% block title %}预约 {{ attraction.name }} - 旅游景点预约系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .booking-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+
+    .attraction-preview {
+        border: none;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        border-radius: 15px;
+        transition: transform 0.3s ease;
+    }
+
+    .attraction-preview:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .preview-image {
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .price-display {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #28a745;
+    }
+
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .btn-book {
+        background: linear-gradient(45deg, #28a745, #20c997);
+        border: none;
+        color: white;
+        padding: 15px 40px;
+        border-radius: 25px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .btn-book:hover {
+        background: linear-gradient(45deg, #218838, #1ea090);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .booking-summary {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: ">";
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'attractions:list' %}" class="text-decoration-none">
+                    <i class="fas fa-home me-1"></i>首页
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'attractions:detail' attraction.id %}" class="text-decoration-none">{{ attraction.name }}</a>
+            </li>
+            <li class="breadcrumb-item active">预约</li>
+        </ol>
+    </nav>
+
+    <!-- 预约头部 -->
+    <div class="booking-header text-center mb-5">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-3">预约 {{ attraction.name }}</h1>
+            <p class="lead">请填写以下信息完成预约</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 预约表单 -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h4 class="card-title mb-4">
+                        <i class="fas fa-calendar-edit me-2 text-primary"></i>预约信息
+                    </h4>
+
+                    <form method="POST" id="bookingForm">
+                        {% csrf_token %}
+
+                        <!-- 基本信息 -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h6 class="mb-3">预约时间</h6>
+                                <div class="form-group mb-3">
+                                    <label class="form-label">预约日期 <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" name="visit_date" id="visit_date" required>
+                                    <small class="form-text text-muted">请选择游览日期</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="mb-3">人数信息</h6>
+                                <div class="form-group mb-3">
+                                    <label class="form-label">成人票 <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" name="adult_count" id="adult_count" min="0" value="1" required>
+                                    <small class="form-text text-muted">¥{{ attraction.adult_price|default:attraction.min_price }}/人</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if attraction.child_price %}
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">儿童票</label>
+                                    <input type="number" class="form-control" name="child_count" id="child_count" min="0" value="0">
+                                    <small class="form-text text-muted">¥{{ attraction.child_price }}/人</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if attraction.student_price %}
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">学生票</label>
+                                    <input type="number" class="form-control" name="student_count" id="student_count" min="0" value="0">
+                                    <small class="form-text text-muted">¥{{ attraction.student_price }}/人</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- 联系信息 -->
+                        <h6 class="mb-3">联系信息</h6>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">联系人姓名 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="contact_name" value="{{ user.get_full_name|default:user.username }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">联系电话 <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" name="contact_phone" value="{% if user.profile.phone %}{{ user.profile.phone }}{% else %}{{ user.phone|default:'' }}{% endif %}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">联系邮箱</label>
+                            <input type="email" class="form-control" name="contact_email" value="{{ user.email }}" readonly>
+                            <small class="form-text text-muted">用于接收预约确认信息</small>
+                        </div>
+
+                        <!-- 备注信息 -->
+                        <div class="form-group mb-4">
+                            <label class="form-label">备注信息</label>
+                            <textarea class="form-control" name="notes" rows="3" placeholder="如有特殊需求，请在此说明"></textarea>
+                        </div>
+
+                        <!-- 费用明细 -->
+                        <div class="booking-summary">
+                            <h6 class="mb-3">费用明细</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>成人票 × <span id="adult_count_display">1</span></span>
+                                        <span class="adult_total">¥{{ attraction.adult_price|default:attraction.min_price }}</span>
+                                    </div>
+                                    {% if attraction.child_price %}
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>儿童票 × <span id="child_count_display">0</span></span>
+                                        <span class="child_total">¥0</span>
+                                    </div>
+                                    {% endif %}
+                                    {% if attraction.student_price %}
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>学生票 × <span id="student_count_display">0</span></span>
+                                        <span class="student_total">¥0</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong>总计：</strong>
+                                        <span class="price-display" id="total_price">¥{{ attraction.adult_price|default:attraction.min_price }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 重要提醒 -->
+                        <div class="alert alert-warning mb-4">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>重要提醒</h6>
+                            <ul class="mb-0 small">
+                                <li>预约成功后，系统将发送确认信息到您的邮箱</li>
+                                <li>请按时到达景点，凭预约信息入场</li>
+                                <li>如需取消预约，请至少提前24小时操作</li>
+                                <li>剩余名额：<strong>{{ attraction.available_slots }}</strong> 人</li>
+                            </ul>
+                        </div>
+
+                        <!-- 提交按钮 -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-book btn-lg">
+                                <i class="fas fa-check-circle me-2"></i>确认预约
+                            </button>
+                            <a href="{% url 'attractions:detail' attraction.id %}" class="btn btn-outline-secondary btn-lg ms-3">
+                                <i class="fas fa-arrow-left me-2"></i>返回详情
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 景点信息预览 -->
+        <div class="col-md-4">
+            <div class="attraction-preview">
+                <div class="position-relative">
+                    {% if attraction.image %}
+                    <img src="{{ attraction.image.url }}" class="preview-image w-100" alt="{{ attraction.name }}">
+                    {% else %}
+                    <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+                         class="preview-image w-100" alt="{{ attraction.name }}">
+                    {% endif %}
+                    {% if attraction.category %}
+                    <span class="position-absolute top-0 start-0 m-2 badge bg-primary">
+                        {{ attraction.category.name }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ attraction.name }}</h5>
+                    <p class="text-muted small mb-2">
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ attraction.location }}
+                    </p>
+                    <div class="rating-stars text-warning mb-2">
+                        <i class="fas fa-star"></i>
+                        <span>{{ attraction.rating|default:"4.5" }}</span>
+                    </div>
+                    <p class="small">{{ attraction.description|truncatewords:20 }}</p>
+
+                    <div class="info-box">
+                        <h6 class="mb-2">开放时间</h6>
+                        <p class="small mb-0">{{ attraction.opening_hours }}</p>
+                    </div>
+
+                    <div class="info-box">
+                        <h6 class="mb-2">票价信息</h6>
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>成人票</small>
+                            <strong>¥{{ attraction.adult_price|default:attraction.min_price }}</strong>
+                        </div>
+                        {% if attraction.child_price %}
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>儿童票</small>
+                            <strong>¥{{ attraction.child_price }}</strong>
+                        </div>
+                        {% endif %}
+                        {% if attraction.student_price %}
+                        <div class="d-flex justify-content-between mb-0">
+                            <small>学生票</small>
+                            <strong>¥{{ attraction.student_price }}</strong>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a href="{% url 'attractions:detail' attraction.id %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-info-circle me-1"></i>查看详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 设置最小日期为今天
+document.getElementById('visit_date').min = new Date().toISOString().split('T')[0];
+
+// 价格计算
+function calculateTotal() {
+    const adultCount = parseInt(document.getElementById('adult_count').value) || 0;
+    const childCount = parseInt(document.getElementById('child_count').value) || 0;
+    const studentCount = parseInt(document.getElementById('student_count').value) || 0;
+
+    const adultPrice = {{ attraction.adult_price|default:attraction.min_price }};
+    const childPrice = {{ attraction.child_price|default:0 }};
+    const studentPrice = {{ attraction.student_price|default:0 }};
+
+    const adultTotal = adultCount * adultPrice;
+    const childTotal = childCount * childPrice;
+    const studentTotal = studentCount * studentPrice;
+
+    const total = adultTotal + childTotal + studentTotal;
+
+    // 更新显示
+    document.getElementById('adult_count_display').textContent = adultCount;
+    document.getElementById('child_count_display').textContent = childCount;
+    document.getElementById('student_count_display').textContent = studentCount;
+
+    document.querySelector('.adult_total').textContent = `¥${adultTotal}`;
+    if (document.querySelector('.child_total')) {
+        document.querySelector('.child_total').textContent = `¥${childTotal}`;
+    }
+    if (document.querySelector('.student_total')) {
+        document.querySelector('.student_total').textContent = `¥${studentTotal}`;
+    }
+
+    document.getElementById('total_price').textContent = `¥${total}`;
+}
+
+// 监听数量变化
+document.getElementById('adult_count').addEventListener('input', calculateTotal);
+document.getElementById('child_count')?.addEventListener('input', calculateTotal);
+document.getElementById('student_count')?.addEventListener('input', calculateTotal);
+
+// 表单提交验证
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    const totalPeople = parseInt(document.getElementById('adult_count').value) +
+                       (parseInt(document.getElementById('child_count')?.value || 0)) +
+                       (parseInt(document.getElementById('student_count')?.value || 0));
+
+    if (totalPeople > {{ attraction.available_slots }}) {
+        e.preventDefault();
+        alert('预约人数超过剩余名额！当前剩余 {{ attraction.available_slots }} 个名额。');
+        return false;
+    }
+
+    if (totalPeople <= 0) {
+        e.preventDefault();
+        alert('请至少选择1张门票！');
+        return false;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+
+{% block title %}景点搜索 - 旅游景点预约系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+        background-size: cover;
+        background-position: center;
+        color: white;
+        padding: 80px 0;
+    }
+
+    .search-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .attraction-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .attraction-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .attraction-img {
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .rating-stars {
+        color: #ffc107;
+    }
+
+    .section-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #007bff;
+    }
+
+    .popular-tag {
+        display: inline-block;
+        background: #e9ecef;
+        color: #495057;
+        padding: 8px 16px;
+        border-radius: 20px;
+        text-decoration: none;
+        margin: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .popular-tag:hover {
+        background: #007bff;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .history-item {
+        background: white;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        border-left: 3px solid #28a745;
+        transition: all 0.3s ease;
+    }
+
+    .history-item:hover {
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center">
+                    <h1 class="display-4 fw-bold mb-3">景点搜索</h1>
+                    <p class="lead">发现您感兴趣的旅游景点，开启精彩旅程</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container py-5">
+    <div class="row">
+        <!-- 左侧：搜索面板和侧边栏 -->
+        <div class="col-md-3">
+            <!-- 快速搜索 -->
+            <div class="search-card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-search me-2"></i>快速搜索
+                    </h5>
+                    <form action="{% url 'search:search' %}" method="GET">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" name="q"
+                                   placeholder="输入景点名称..." value="{{ current_query }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>搜索景点
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 热门搜索 -->
+            <div class="section-card">
+                <h5 class="mb-3">
+                    <i class="fas fa-fire me-2 text-danger"></i>热门搜索
+                </h5>
+                {% if popular_searches %}
+                    {% for item in popular_searches %}
+                    <a href="{% url 'search:search' %}?q={{ item.query }}" class="popular-tag">
+                        {{ item.query }} ({{ item.search_count }})
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small mb-0">暂无热门搜索数据</p>
+                {% endif %}
+            </div>
+
+            <!-- 搜索历史 -->
+            <div class="section-card">
+                <h5 class="mb-3">
+                    <i class="fas fa-history me-2 text-success"></i>搜索历史
+                </h5>
+                {% if search_history %}
+                    {% for item in search_history %}
+                    <div class="history-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <a href="{% url 'search:search' %}?q={{ item.query }}"
+                                   class="text-decoration-none fw-bold">{{ item.query }}</a>
+                                <small class="text-muted d-block">{{ item.created_at|date:"m-d H:i" }}</small>
+                            </div>
+                            <span class="badge bg-secondary">{{ item.results_count }} 结果</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="text-center mt-3">
+                        <form action="{% url 'search:clear_history' %}" method="POST" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('确定要清空所有搜索历史吗？')">
+                                <i class="fas fa-trash me-1"></i>清空历史
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    {% if user.is_authenticated %}
+                        <p class="text-muted small mb-0">暂无搜索历史</p>
+                    {% else %}
+                        <div class="text-center">
+                            <p class="text-muted small mb-2">登录后查看搜索历史</p>
+                            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-sign-in-alt me-1"></i>立即登录
+                            </a>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 右侧：搜索结果 -->
+        <div class="col-md-9">
+            <!-- 高级搜索表单 -->
+            <div class="search-card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-sliders-h me-2"></i>高级搜索
+                    </h5>
+                    <form action="{% url 'search:search' %}" method="GET">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">关键词</label>
+                                <input type="text" class="form-control" name="q"
+                                       placeholder="景点名称、位置或描述..." value="{{ current_query }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">景点类型</label>
+                                <select class="form-select" name="category">
+                                    <option value="">全部类型</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category.id }}"
+                                            {% if category.id|stringformat:"s" == selected_category %}selected{% endif %}>
+                                        {{ category.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">最低价格</label>
+                                <input type="number" class="form-control" name="min_price"
+                                       placeholder="0" value="{{ min_price }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">最高价格</label>
+                                <input type="number" class="form-control" name="max_price"
+                                       placeholder="9999" value="{{ max_price }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">排序</label>
+                                <select class="form-select" name="sort">
+                                    <option value="relevant" {% if sort_by == 'relevant' %}selected{% endif %}>相关度</option>
+                                    <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>价格从低到高</option>
+                                    <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>价格从高到低</option>
+                                    <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>评分最高</option>
+                                    <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>最受欢迎</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label fw-bold">出发日期</label>
+                                        <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-bold">返回日期</label>
+                                        <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <button type="submit" class="btn btn-primary btn-lg me-2">
+                                    <i class="fas fa-search me-2"></i>开始搜索
+                                </button>
+                                <a href="{% url 'search:home' %}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-redo me-2"></i>重置
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 搜索结果统计 -->
+            {% if current_query or selected_category or min_price or max_price %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            {% if results %}
+                                找到 <strong>{{ results.paginator.count }}</strong> 个相关景点
+                                {% if current_query %} - "{{ current_query }}"{% endif %}
+                            {% else %}
+                                没有找到相关景点
+                            {% endif %}
+                        </h5>
+                        <a href="{% url 'search:home' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>清除筛选
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 搜索结果列表 -->
+            {% if results %}
+            <div class="row">
+                {% for attraction in results %}
+                <div class="col-md-6 mb-4">
+                    <div class="card attraction-card h-100">
+                        <div class="row g-0">
+                            <div class="col-md-5">
+                                {% if attraction.image %}
+                                <img src="{{ attraction.image.url }}" class="img-fluid attraction-img"
+                                     alt="{{ attraction.name }}" style="height: 100%; object-fit: cover;">
+                                {% else %}
+                                <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+                                     class="img-fluid attraction-img" alt="{{ attraction.name }}"
+                                     style="height: 100%; object-fit: cover;">
+                                {% endif %}
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title">{{ attraction.name|truncatechars:30 }}</h6>
+                                        {% if attraction.is_featured %}
+                                        <span class="badge bg-warning">推荐</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-muted small mb-2">
+                                        <i class="fas fa-map-marker-alt me-1"></i>{{ attraction.location|truncatechars:25 }}
+                                    </p>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="rating-stars me-2">
+                                            <i class="fas fa-star"></i>
+                                            <small>{{ attraction.rating|default:"4.5" }}</small>
+                                        </div>
+                                        {% if attraction.category %}
+                                        <span class="badge bg-info me-2">{{ attraction.category.name }}</span>
+                                        {% endif %}
+                                        <small class="text-muted">{{ attraction.view_count }}次浏览</small>
+                                    </div>
+                                    <p class="card-text small">{{ attraction.description|truncatechars:80 }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="text-success fw-bold">¥{{ attraction.min_price }}起</div>
+                                        <div>
+                                            <a href="{% url 'attractions:detail' attraction.id %}"
+                                               class="btn btn-primary btn-sm me-1">详情</a>
+                                            <a href="{% url 'bookings:create' attraction.id %}" class="btn btn-success btn-sm">预约</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- 分页 -->
+            {% if results.has_other_pages %}
+            <nav aria-label="搜索结果分页" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if results.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ current_query }}&category={{ selected_category }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}&page={{ results.previous_page_number }}">上一页</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">上一页</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in results.paginator.page_range %}
+                        {% if results.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > results.number|add:'-3' and num < results.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ current_query }}&category={{ selected_category }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}&page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if results.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ current_query }}&category={{ selected_category }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}&page={{ results.next_page_number }}">下一页</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">下一页</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+                {% if current_query or selected_category or min_price or max_price %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5>没有找到相关景点</h5>
+                    <p class="text-muted">请尝试调整搜索条件或浏览热门搜索</p>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

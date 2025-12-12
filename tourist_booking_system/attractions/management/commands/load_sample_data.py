@@ -1,0 +1,666 @@
+from django.core.management.base import BaseCommand
+from django.db import transaction
+from decimal import Decimal
+from attractions.models import Category, Attraction
+
+
+class Command(BaseCommand):
+    help = '加载景点类型的测试数据'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--clear',
+            action='store_true',
+            help='清空现有数据',
+        )
+
+    def handle(self, *args, **options):
+        try:
+            with transaction.atomic():
+                if options['clear']:
+                    self.stdout.write('清空现有数据...')
+                    Attraction.objects.all().delete()
+                    Category.objects.all().delete()
+
+                # 12个景点类型数据
+                categories_data = [
+                    {
+                        'name': '自然风光',
+                        'slug': 'natural-scenery',
+                        'description': '壮丽的自然景观，包括山脉、森林、湖泊、瀑布等',
+                    },
+                    {
+                        'name': '历史文化',
+                        'slug': 'historical-culture',
+                        'description': '悠久的历史文化遗产，包括古迹、博物馆、文化遗址等',
+                    },
+                    {
+                        'name': '主题公园',
+                        'slug': 'theme-park',
+                        'description': '现代化主题公园，提供各种娱乐设施和表演',
+                    },
+                    {
+                        'name': '博物馆',
+                        'slug': 'museum',
+                        'description': '各类博物馆和展览馆，展示历史、艺术、科技等',
+                    },
+                    {
+                        'name': '古镇古村',
+                        'slug': 'ancient-town',
+                        'description': '保存完好的古镇古村落，体验传统建筑和文化',
+                    },
+                    {
+                        'name': '宗教文化',
+                        'slug': 'religious-culture',
+                        'description': '寺庙、道观、教堂等宗教文化场所',
+                    },
+                    {
+                        'name': '海滨度假',
+                        'slug': 'beach-resort',
+                        'description': '美丽的海滨度假胜地，享受阳光沙滩和海洋活动',
+                    },
+                    {
+                        'name': '森林公园',
+                        'slug': 'forest-park',
+                        'description': '绿色森林氧吧，适合徒步、野餐和自然观察',
+                    },
+                    {
+                        'name': '科技园区',
+                        'slug': 'science-park',
+                        'description': '现代科技展览和创新体验中心',
+                    },
+                    {
+                        'name': '民俗风情',
+                        'slug': 'folk-customs',
+                        'description': '体验各地民俗文化和传统节庆活动',
+                    },
+                    {
+                        'name': '美食街区',
+                        'slug': 'food-street',
+                        'description': '特色美食聚集地，品尝地道地方美食',
+                    },
+                    {
+                        'name': '体育休闲',
+                        'slug': 'sports-leisure',
+                        'description': '体育运动场馆和休闲活动中心',
+                    },
+                ]
+
+                # 创建分类
+                categories = []
+                for cat_data in categories_data:
+                    category, created = Category.objects.get_or_create(
+                        slug=cat_data['slug'],
+                        defaults=cat_data
+                    )
+                    if created:
+                        self.stdout.write(self.style.SUCCESS(f'创建分类: {category.name}'))
+                    else:
+                        self.stdout.write(self.style.WARNING(f'分类已存在: {category.name}'))
+                    categories.append(category)
+
+                # 景点测试数据 - 精选的著名景点
+                attractions_data = [
+                    # 自然风光类
+                    {
+                        'category': categories[0],
+                        'name': '黄山风景区',
+                        'slug': 'huangshan-mountain',
+                        'description': '黄山是世界文化与自然双重遗产，以奇松、怪石、云海、温泉、冬雪"五绝"著称于世，拥有"天下第一奇山"之称。',
+                        'location': '安徽省黄山市黄山区',
+                        'latitude': '30.1333',
+                        'longitude': '118.1667',
+                        'adult_price': '230.00',
+                        'child_price': '115.00',
+                        'student_price': '115.00',
+                        'min_price': '115.00',
+                        'rating': '4.8',
+                        'view_count': 125890,
+                        'max_capacity': 30000,
+                        'current_bookings': 12450,
+                        'opening_hours': '旺季(3月-11月):06:30-16:30 淡季(12月-2月):07:00-16:00',
+                        'contact_phone': '0559-5561111',
+                        'contact_email': 'huangshan@example.com',
+                        'service_hours': '06:00-18:00',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[0],
+                        'name': '九寨沟国家公园',
+                        'slug': 'jiuzhaigou-valley',
+                        'description': '九寨沟以翠湖、叠瀑、彩林、雪峰、藏情、蓝冰"六绝"著称于世，被誉为"童话世界"、"人间仙境"。',
+                        'location': '四川省阿坝藏族羌族自治州九寨沟县',
+                        'latitude': '33.2600',
+                        'longitude': '103.9180',
+                        'adult_price': '259.00',
+                        'child_price': '130.00',
+                        'student_price': '130.00',
+                        'min_price': '130.00',
+                        'rating': '4.9',
+                        'view_count': 98765,
+                        'max_capacity': 41000,
+                        'current_bookings': 8900,
+                        'opening_hours': '07:00-18:00（全年开放）',
+                        'contact_phone': '0837-7739753',
+                        'contact_email': 'jiuzhaigou@example.com',
+                        'service_hours': '07:00-19:00',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[0],
+                        'name': '张家界国家森林公园',
+                        'slug': 'zhangjiajie-forest-park',
+                        'description': '张家界国家森林公园是中国第一个国家森林公园，以峰称奇、以谷显幽、以林见秀，有"三千奇峰，八百秀水"之美称。',
+                        'location': '湖南省张家界市武陵源区',
+                        'latitude': '29.3170',
+                        'longitude': '110.4790',
+                        'adult_price': '248.00',
+                        'child_price': '124.00',
+                        'student_price': '124.00',
+                        'min_price': '124.00',
+                        'rating': '4.7',
+                        'view_count': 87654,
+                        'max_capacity': 55000,
+                        'current_bookings': 12300,
+                        'opening_hours': '07:00-18:00',
+                        'contact_phone': '0744-5712189',
+                        'contact_email': 'zhangjiajie@example.com',
+                        'service_hours': '06:30-18:30',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[0],
+                        'name': '泰山风景区',
+                        'slug': 'taishan-mountain',
+                        'description': '泰山是中国五岳之首，世界文化与自然双重遗产，有"五岳独尊"之称。',
+                        'location': '山东省泰安市泰山区',
+                        'latitude': '36.2547',
+                        'longitude': '117.1016',
+                        'adult_price': '125.00',
+                        'child_price': '62.50',
+                        'student_price': '62.50',
+                        'min_price': '62.50',
+                        'rating': '4.6',
+                        'view_count': 54321,
+                        'max_capacity': 60000,
+                        'current_bookings': 18900,
+                        'opening_hours': '全年开放 06:00-18:00',
+                        'contact_phone': '0538-8066606',
+                        'service_hours': '06:00-18:30',
+                        'is_featured': True,
+                    },
+
+                    # 历史文化类
+                    {
+                        'category': categories[1],
+                        'name': '故宫博物院',
+                        'slug': 'forbidden-city',
+                        'description': '故宫博物院是在明清两代皇宫及其收藏的基础上建立起来的中国综合性博物馆，也是中国最大的古代文化艺术博物馆。',
+                        'location': '北京市东城区景山前街4号',
+                        'latitude': '39.9163',
+                        'longitude': '116.3972',
+                        'adult_price': '60.00',
+                        'child_price': '20.00',
+                        'student_price': '20.00',
+                        'min_price': '20.00',
+                        'rating': '4.9',
+                        'view_count': 156789,
+                        'max_capacity': 80000,
+                        'current_bookings': 45600,
+                        'opening_hours': '旺季(4月-10月):08:30-17:00 淡季(11月-3月):08:30-16:30 周一闭馆',
+                        'contact_phone': '010-85007421',
+                        'contact_email': 'dpm@example.com',
+                        'service_hours': '08:30-17:00',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[1],
+                        'name': '秦始皇兵马俑博物馆',
+                        'slug': 'terracotta-army',
+                        'description': '秦始皇兵马俑博物馆是世界最大的地下军事博物馆，被誉为"世界第八大奇迹"。',
+                        'location': '陕西省西安市临潼区秦陵北路',
+                        'latitude': '34.3840',
+                        'longitude': '109.2785',
+                        'adult_price': '120.00',
+                        'child_price': '35.00',
+                        'student_price': '35.00',
+                        'min_price': '35.00',
+                        'rating': '4.8',
+                        'view_count': 98765,
+                        'max_capacity': 65000,
+                        'current_bookings': 23400,
+                        'opening_hours': '旺季(3月-11月):08:30-17:30 淡季(12月-2月):08:30-17:00',
+                        'contact_phone': '029-81399001',
+                        'contact_email': 'bmy@example.com',
+                        'service_hours': '08:00-18:00',
+                        'is_featured': True,
+                    },
+
+                    # 主题公园类
+                    {
+                        'category': categories[2],
+                        'name': '上海迪士尼乐园',
+                        'slug': 'shanghai-disneyland',
+                        'description': '上海迪士尼乐园是中国内地首座迪士尼主题乐园，拥有七大主题园区。',
+                        'location': '上海市浦东新区川沙镇黄赵路310号',
+                        'latitude': '31.1434',
+                        'longitude': '121.6578',
+                        'adult_price': '399.00',
+                        'child_price': '299.00',
+                        'student_price': '299.00',
+                        'min_price': '299.00',
+                        'rating': '4.6',
+                        'view_count': 187654,
+                        'max_capacity': 80000,
+                        'current_bookings': 56700,
+                        'opening_hours': '09:00-21:00（时间会根据季节调整）',
+                        'contact_phone': '400-180-0000',
+                        'contact_email': 'shanghai@disney.com',
+                        'service_hours': '08:00-22:00',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[2],
+                        'name': '北京环球影城',
+                        'slug': 'universal-beijing',
+                        'description': '北京环球影城是全球第五家、中国第三家环球影城主题公园。',
+                        'location': '北京市通州区环球影城大道1号',
+                        'latitude': '39.8340',
+                        'longitude': '116.6887',
+                        'adult_price': '418.00',
+                        'child_price': '318.00',
+                        'student_price': '318.00',
+                        'min_price': '318.00',
+                        'rating': '4.7',
+                        'view_count': 145678,
+                        'max_capacity': 90000,
+                        'current_bookings': 42300,
+                        'opening_hours': '09:00-20:00（时间会根据季节调整）',
+                        'contact_phone': '400-877-8187',
+                        'contact_email': 'beijing@universal.com',
+                        'service_hours': '08:30-20:30',
+                        'is_featured': True,
+                    },
+
+                    # 博物馆类
+                    {
+                        'category': categories[3],
+                        'name': '中国国家博物馆',
+                        'slug': 'national-museum',
+                        'description': '中国国家博物馆是世界上单体建筑面积最大的博物馆，收藏了130多万件珍贵文物。',
+                        'location': '北京市东城区东长安街16号',
+                        'latitude': '39.9042',
+                        'longitude': '116.3976',
+                        'adult_price': '0.00',  # 免费但需预约
+                        'child_price': '0.00',
+                        'student_price': '0.00',
+                        'min_price': '0.00',
+                        'rating': '4.8',
+                        'view_count': 98765,
+                        'max_capacity': 60000,
+                        'current_bookings': 54300,
+                        'opening_hours': '09:00-17:00（16:00停止入场）周一闭馆',
+                        'contact_phone': '010-65116400',
+                        'contact_email': 'info@chnmuseum.cn',
+                        'service_hours': '09:00-17:30',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[3],
+                        'name': '上海科技馆',
+                        'slug': 'shanghai-science-museum',
+                        'description': '上海科技馆是上海市重要的科普教育基地和休闲旅游基地。',
+                        'location': '上海市浦东新区世纪大道2000号',
+                        'latitude': '31.2231',
+                        'longitude': '121.5465',
+                        'adult_price': '60.00',
+                        'child_price': '30.00',
+                        'student_price': '30.00',
+                        'min_price': '30.00',
+                        'rating': '4.5',
+                        'view_count': 67890,
+                        'max_capacity': 45000,
+                        'current_bookings': 23400,
+                        'opening_hours': '周二至周日:09:00-17:15 周一闭馆',
+                        'contact_phone': '021-68622000',
+                        'contact_email': 'info@sstm.org.cn',
+                        'service_hours': '09:00-17:30',
+                        'is_featured': False,
+                    },
+
+                    # 古镇古村类
+                    {
+                        'category': categories[4],
+                        'name': '乌镇古镇',
+                        'slug': 'wuzhen-ancient-town',
+                        'description': '乌镇是典型的中国江南水乡古镇，有"鱼米之乡、丝绸之府"之称。',
+                        'location': '浙江省嘉兴市桐乡市乌镇镇',
+                        'latitude': '30.7429',
+                        'longitude': '120.4882',
+                        'adult_price': '150.00',
+                        'child_price': '75.00',
+                        'student_price': '75.00',
+                        'min_price': '75.00',
+                        'rating': '4.6',
+                        'view_count': 87654,
+                        'max_capacity': 50000,
+                        'current_bookings': 28900,
+                        'opening_hours': '全年开放 东西栅开放时间不同',
+                        'contact_phone': '0573-88731088',
+                        'contact_email': 'info@wuzhen.com.cn',
+                        'service_hours': '08:00-22:00',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[4],
+                        'name': '丽江古城',
+                        'slug': 'lijiang-ancient-town',
+                        'description': '丽江古城是纳西族聚集的地方，充满了浓郁的民族文化气息。',
+                        'location': '云南省丽江市古城区',
+                        'latitude': '26.8721',
+                        'longitude': '100.2277',
+                        'adult_price': '50.00',
+                        'child_price': '25.00',
+                        'student_price': '25.00',
+                        'min_price': '25.00',
+                        'rating': '4.6',
+                        'view_count': 98765,
+                        'max_capacity': 45000,
+                        'current_bookings': 34200,
+                        'opening_hours': '全年开放',
+                        'contact_phone': '0888-5121234',
+                        'contact_email': 'info@lijiang.com',
+                        'service_hours': '全天开放',
+                        'is_featured': True,
+                    },
+
+                    # 宗教文化类
+                    {
+                        'category': categories[5],
+                        'name': '少林寺',
+                        'slug': 'shaolin-temple',
+                        'description': '少林寺是中国佛教禅宗祖庭和中国功夫的发源地。',
+                        'location': '河南省郑州市登封市嵩山五乳峰下',
+                        'latitude': '34.5043',
+                        'longitude': '112.9894',
+                        'adult_price': '80.00',
+                        'child_price': '40.00',
+                        'student_price': '40.00',
+                        'min_price': '40.00',
+                        'rating': '4.6',
+                        'view_count': 78901,
+                        'max_capacity': 30000,
+                        'current_bookings': 16700,
+                        'opening_hours': '07:30-17:30',
+                        'contact_phone': '0371-62745117',
+                        'contact_email': 'info@shaolin.org.cn',
+                        'service_hours': '07:00-18:00',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[5],
+                        'name': '峨眉山',
+                        'slug': 'emei-mountain',
+                        'description': '峨眉山是中国四大佛教名山之一，有着深厚的佛教文化底蕴。',
+                        'location': '四川省乐山市峨眉山市黄湾镇',
+                        'latitude': '29.5998',
+                        'longitude': '103.3370',
+                        'adult_price': '160.00',
+                        'child_price': '80.00',
+                        'student_price': '80.00',
+                        'min_price': '80.00',
+                        'rating': '4.7',
+                        'view_count': 82345,
+                        'max_capacity': 35000,
+                        'current_bookings': 19800,
+                        'opening_hours': '全年开放 06:00-18:30',
+                        'contact_phone': '0833-5533355',
+                        'contact_email': 'info@emei.com',
+                        'service_hours': '06:00-19:00',
+                        'is_featured': True,
+                    },
+
+                    # 海滨度假类
+                    {
+                        'category': categories[6],
+                        'name': '三亚亚龙湾',
+                        'slug': 'yalong-bay',
+                        'description': '亚龙湾是三亚最美的海滩，享有"天下第一湾"的美誉。',
+                        'location': '海南省三亚市吉阳区亚龙湾国家旅游度假区',
+                        'latitude': '18.2066',
+                        'longitude': '109.6838',
+                        'adult_price': '0.00',
+                        'child_price': '0.00',
+                        'student_price': '0.00',
+                        'min_price': '0.00',
+                        'rating': '4.6',
+                        'view_count': 94567,
+                        'max_capacity': 60000,
+                        'current_bookings': 31200,
+                        'opening_hours': '全年开放',
+                        'contact_phone': '0898-88560000',
+                        'contact_email': 'info@yalong.com',
+                        'service_hours': '全天开放',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[6],
+                        'name': '厦门鼓浪屿',
+                        'slug': 'gulangyu-island',
+                        'description': '鼓浪屿是厦门著名风景名胜区，素有"海上花园"之称。',
+                        'location': '福建省厦门市思明区鼓浪屿',
+                        'latitude': '24.4467',
+                        'longitude': '118.0699',
+                        'adult_price': '0.00',
+                        'child_price': '0.00',
+                        'student_price': '0.00',
+                        'min_price': '0.00',
+                        'rating': '4.5',
+                        'view_count': 87654,
+                        'max_capacity': 50000,
+                        'current_bookings': 28900,
+                        'opening_hours': '全天开放（景点开放时间不同）',
+                        'contact_phone': '0592-2065172',
+                        'contact_email': 'info@gulangyu.com',
+                        'service_hours': '全天开放',
+                        'is_featured': True,
+                    },
+
+                    # 森林公园类
+                    {
+                        'category': categories[7],
+                        'name': '西双版纳热带植物园',
+                        'slug': 'xishuangbanna-botanical-garden',
+                        'description': '中国面积最大、收集物种最丰富的热带植物园。',
+                        'location': '云南省西双版纳傣族自治州勐腊县勐仑镇',
+                        'latitude': '21.9324',
+                        'longitude': '101.2537',
+                        'adult_price': '80.00',
+                        'child_price': '40.00',
+                        'student_price': '40.00',
+                        'min_price': '40.00',
+                        'rating': '4.7',
+                        'view_count': 56789,
+                        'max_capacity': 30000,
+                        'current_bookings': 13400,
+                        'opening_hours': '08:00-18:00',
+                        'contact_phone': '0691-8715291',
+                        'contact_email': 'info@xtbg.ac.cn',
+                        'service_hours': '08:00-18:30',
+                        'is_featured': True,
+                    },
+
+                    # 科技园区类
+                    {
+                        'category': categories[8],
+                        'name': '深圳欢乐谷',
+                        'slug': 'shenzhen-happy-valley',
+                        'description': '深圳欢乐谷是集参与性、观赏性、娱乐性、趣味性于一体的中国现代主题乐园。',
+                        'location': '广东省深圳市南山区侨城西路1号',
+                        'latitude': '22.5315',
+                        'longitude': '113.9737',
+                        'adult_price': '230.00',
+                        'child_price': '120.00',
+                        'student_price': '120.00',
+                        'min_price': '120.00',
+                        'rating': '4.5',
+                        'view_count': 89456,
+                        'max_capacity': 50000,
+                        'current_bookings': 34500,
+                        'opening_hours': '09:30-22:00',
+                        'contact_phone': '0755-26930000',
+                        'contact_email': 'info@happyvalley.com.cn',
+                        'service_hours': '09:00-22:30',
+                        'is_featured': True,
+                    },
+
+                    # 民俗风情类
+                    {
+                        'category': categories[9],
+                        'name': '西藏布达拉宫',
+                        'slug': 'potala-palace',
+                        'description': '布达拉宫是世界上海拔最高的古代宫堡建筑群。',
+                        'location': '西藏自治区拉萨市城关区北京中路35号',
+                        'latitude': '29.6577',
+                        'longitude': '91.1170',
+                        'adult_price': '200.00',
+                        'child_price': '100.00',
+                        'student_price': '100.00',
+                        'min_price': '100.00',
+                        'rating': '4.9',
+                        'view_count': 112233,
+                        'max_capacity': 2300,
+                        'current_bookings': 2100,
+                        'opening_hours': '09:30-15:00（需要提前预约）',
+                        'contact_phone': '0891-6834362',
+                        'contact_email': 'info@potala.gov.cn',
+                        'service_hours': '09:00-16:00',
+                        'is_featured': True,
+                    },
+
+                    # 美食街区类
+                    {
+                        'category': categories[10],
+                        'name': '成都锦里古街',
+                        'slug': 'jinli-ancient-street',
+                        'description': '锦里古街是成都著名的步行商业街，充分展现了四川民风民俗的独特魅力。',
+                        'location': '四川省成都市武侯区武侯祠大街231号',
+                        'latitude': '30.6455',
+                        'longitude': '104.0475',
+                        'adult_price': '0.00',
+                        'child_price': '0.00',
+                        'student_price': '0.00',
+                        'min_price': '0.00',
+                        'rating': '4.3',
+                        'view_count': 76543,
+                        'max_capacity': 30000,
+                        'current_bookings': 23400,
+                        'opening_hours': '全年开放',
+                        'contact_phone': '028-85531155',
+                        'contact_email': 'info@jinli.com',
+                        'service_hours': '全天开放',
+                        'is_featured': False,
+                    },
+                    {
+                        'category': categories[10],
+                        'name': '西安回民街',
+                        'slug': 'muslim-quarter',
+                        'description': '西安回民街是西安著名的美食文化街区，是西安特色小吃最集中的街区。',
+                        'location': '陕西省西安市莲湖区北院门街道',
+                        'latitude': '34.2634',
+                        'longitude': '108.9379',
+                        'adult_price': '0.00',
+                        'child_price': '0.00',
+                        'student_price': '0.00',
+                        'min_price': '0.00',
+                        'rating': '4.2',
+                        'view_count': 87654,
+                        'max_capacity': 35000,
+                        'current_bookings': 29800,
+                        'opening_hours': '全年开放',
+                        'contact_phone': '029-87286891',
+                        'contact_email': 'info@muslimquarter.com',
+                        'service_hours': '全天开放',
+                        'is_featured': False,
+                    },
+
+                    # 体育休闲类
+                    {
+                        'category': categories[11],
+                        'name': '北京国家体育场（鸟巢）',
+                        'slug': 'bird-nest',
+                        'description': '国家体育场（鸟巢）是2008年北京奥运会的主体育场，现已成为北京的新地标。',
+                        'location': '北京市朝阳区国家体育场南路1号',
+                        'latitude': '39.9929',
+                        'longitude': '116.3965',
+                        'adult_price': '50.00',
+                        'child_price': '25.00',
+                        'student_price': '25.00',
+                        'min_price': '25.00',
+                        'rating': '4.4',
+                        'view_count': 67890,
+                        'max_capacity': 80000,
+                        'current_bookings': 12300,
+                        'opening_hours': '09:00-21:00（时间会根据季节和活动调整）',
+                        'contact_phone': '010-84373080',
+                        'contact_email': 'info@bird-nest.com.cn',
+                        'service_hours': '09:00-21:30',
+                        'is_featured': True,
+                    },
+                    {
+                        'category': categories[11],
+                        'name': '上海东方明珠广播电视塔',
+                        'slug': 'oriental-pearl-tower',
+                        'description': '东方明珠是上海的标志性文化景观之一，集都市观光、历史陈列、餐饮娱乐等于一体。',
+                        'location': '上海市浦东新区世纪大道1号',
+                        'latitude': '31.2397',
+                        'longitude': '121.4998',
+                        'adult_price': '220.00',
+                        'child_price': '110.00',
+                        'student_price': '110.00',
+                        'min_price': '110.00',
+                        'rating': '4.3',
+                        'view_count': 91234,
+                        'max_capacity': 5000,
+                        'current_bookings': 2800,
+                        'opening_hours': '08:00-21:30',
+                        'contact_phone': '021-58791888',
+                        'contact_email': 'info@orientalpearl.com.cn',
+                        'service_hours': '08:00-22:00',
+                        'is_featured': True,
+                    },
+                ]
+
+                # 创建景点
+                created_count = 0
+                updated_count = 0
+
+                for attraction_data in attractions_data:
+                    # 先尝试根据slug获取，如果不存在则创建
+                    attraction, created = Attraction.objects.update_or_create(
+                        slug=attraction_data['slug'],
+                        defaults=attraction_data
+                    )
+
+                    if created:
+                        self.stdout.write(self.style.SUCCESS(f'创建景点: {attraction.name}'))
+                        created_count += 1
+                    else:
+                        self.stdout.write(self.style.WARNING(f'景点已存在: {attraction.name}'))
+                        updated_count += 1
+
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f'\n数据加载完成！\n'
+                        f'分类总数: {Category.objects.count()}\n'
+                        f'景点总数: {Attraction.objects.count()}\n'
+                        f'新创建景点: {created_count}\n'
+                        f'已存在景点: {updated_count}'
+                    )
+                )
+
+        except Exception as e:
+            self.stdout.write(
+                self.style.ERROR(f'数据加载失败: {str(e)}')
+            )
+            raise

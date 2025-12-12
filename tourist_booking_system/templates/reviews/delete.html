@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}删除评价 - {{ review.attraction.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'attractions:list' %}">首页</a></li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'attractions:detail' review.attraction.pk %}">{{ review.attraction.name }}</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'reviews:detail' review.pk %}">评价详情</a>
+            </li>
+            <li class="breadcrumb-item active">删除评价</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- 警告卡片 -->
+            <div class="card shadow-lg border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>确认删除评价
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- 删除警告图标 -->
+                    <div class="text-center mb-4">
+                        <div class="text-danger" style="font-size: 4rem;">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <h4 class="mt-3">您确定要删除这条评价吗？</h4>
+                        <p class="text-muted">此操作无法撤销</p>
+                    </div>
+
+                    <!-- 评价信息 -->
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <h6 class="text-muted mb-3">要删除的评价信息</h6>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">景点：</div>
+                            <div class="col-sm-8"><strong>{{ review.attraction.name }}</strong></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">评分：</div>
+                            <div class="col-sm-8">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="fas fa-star text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-star text-muted"></i>
+                                    {% endfor %}
+                                {% endfor %}
+                                <span class="ms-1">{{ review.rating }}/5</span>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">评价时间：</div>
+                            <div class="col-sm-8">{{ review.created_at|date:"Y年m月d日 H:i" }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4 text-muted">评价内容：</div>
+                            <div class="col-sm-8">
+                                <p class="mb-0">{{ review.content|truncatechars:80 }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 删除表单 -->
+                    <form method="post" id="deleteReviewForm">
+                        {% csrf_token %}
+
+                        <!-- 确认复选框 -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirmDelete" required>
+                                <label class="form-check-label" for="confirmDelete">
+                                    我确认要删除这条评价，并理解此操作无法撤销
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="d-flex justify-content-between gap-2">
+                            <a href="{% url 'reviews:detail' review.pk %}" class="btn btn-secondary flex-fill">
+                                <i class="fas fa-arrow-left me-2"></i>取消
+                            </a>
+                            <button type="submit" class="btn btn-danger flex-fill" id="deleteBtn" disabled>
+                                <i class="fas fa-trash me-2"></i>确认删除
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 附加信息 -->
+            <div class="alert alert-info mt-4">
+                <h6 class="alert-heading">
+                    <i class="fas fa-info-circle me-2"></i>删除评价的影响
+                </h6>
+                <ul class="mb-0">
+                    <li>评价将从系统中永久删除</li>
+                    <li>景点评分可能会根据剩余评价重新计算</li>
+                    <li>您无法恢复已删除的评价内容</li>
+                    <li>您可以重新提交新的评价</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.card-header {
+    border-radius: 16px 16px 0 0 !important;
+    border-bottom: none;
+    font-weight: 600;
+}
+
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    content: ">";
+    color: #6c757d;
+}
+
+.fa-times-circle {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.form-check-input:checked {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border: none;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.btn-danger:disabled {
+    background: #6c757d;
+    border-color: #6c757d;
+    cursor: not-allowed;
+}
+
+.alert {
+    border: none;
+    border-radius: 12px;
+}
+
+.fa-star {
+    font-size: 0.9em;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmCheckbox = document.getElementById('confirmDelete');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const deleteForm = document.getElementById('deleteReviewForm');
+
+    // 启用/禁用删除按钮
+    confirmCheckbox.addEventListener('change', function() {
+        deleteBtn.disabled = !this.checked;
+    });
+
+    // 删除前的最后确认
+    deleteForm.addEventListener('submit', function(e) {
+        if (!confirm('您真的要删除这条评价吗？此操作无法撤销！')) {
+            e.preventDefault();
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

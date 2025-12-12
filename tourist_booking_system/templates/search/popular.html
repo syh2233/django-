@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}热门搜索 - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- 页面标题 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold">热门搜索</h1>
+            <p class="lead">发现大家都在搜索什么景点</p>
+        </div>
+    </div>
+
+    <!-- 热门搜索列表 -->
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            {% if popular %}
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-fire me-2 text-danger"></i>热门搜索关键词
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        {% for item in popular %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-primary me-3">{{ forloop.counter }}</span>
+                                    <div>
+                                        <a href="{% url 'search:search' %}?q={{ item.query }}"
+                                           class="text-decoration-none fw-bold">
+                                            {{ item.query }}
+                                        </a>
+                                        <small class="text-muted d-block ms-4">
+                                            被搜索 {{ item.search_count }} 次
+                                        </small>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a href="{% url 'search:search' %}?q={{ item.query }}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-search me-1"></i>搜索
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-fire fa-3x mb-3"></i>
+                    <h5>暂无热门搜索数据</h5>
+                    <p class="mb-3">还没有足够的搜索数据来生成热门搜索</p>
+                    <a href="{% url 'search:search' %}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>开始搜索
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- 搜索建议 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2 text-warning"></i>推荐搜索
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>热门景点类型</h6>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <a href="{% url 'search:search' %}?q=自然风光" class="badge bg-secondary text-decoration-none">自然风光</a>
+                                <a href="{% url 'search:search' %}?q=历史文化" class="badge bg-secondary text-decoration-none">历史文化</a>
+                                <a href="{% url 'search:search' %}?q=主题公园" class="badge bg-secondary text-decoration-none">主题公园</a>
+                                <a href="{% url 'search:search' %}?q=博物馆" class="badge bg-secondary text-decoration-none">博物馆</a>
+                                <a href="{% url 'search:search' %}?q=古镇" class="badge bg-secondary text-decoration-none">古镇</a>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>著名景点</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{% url 'search:search' %}?q=故宫" class="badge bg-primary text-decoration-none">故宫</a>
+                                <a href="{% url 'search:search' %}?q=长城" class="badge bg-primary text-decoration-none">长城</a>
+                                <a href="{% url 'search:search' %}?q=西湖" class="badge bg-primary text-decoration-none">西湖</a>
+                                <a href="{% url 'search:search' %}?q=黄山" class="badge bg-primary text-decoration-none">黄山</a>
+                                <a href="{% url 'search:search' %}?q=九寨沟" class="badge bg-primary text-decoration-none">九寨沟</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="text-center mt-4">
+                <a href="{% url 'search:search' %}" class="btn btn-primary me-2">
+                    <i class="fas fa-search me-2"></i>新搜索
+                </a>
+                <a href="{% url 'search:history' %}" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-history me-2"></i>搜索历史
+                </a>
+                <a href="{% url 'attractions:list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-list me-2"></i>景点列表
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

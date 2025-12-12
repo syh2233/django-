@@ -1,0 +1,250 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}用户详情 - {{ user.username }} - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-user me-2 text-primary"></i>用户详情
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'admin_dashboard:user_list' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>返回列表
+            </a>
+            {% if not user.is_superuser %}
+                <a href="{% url 'admin_dashboard:user_delete' user.pk %}" class="btn btn-sm btn-outline-danger"
+                   onclick="return confirm('确定要删除用户 {{ user.username }} 吗？此操作不可恢复！')">
+                    <i class="fas fa-trash me-1"></i>删除用户
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 用户基本信息 -->
+<div class="row mb-4">
+    <div class="col-lg-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-user-circle me-2"></i>基本信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="avatar-lg bg-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3">
+                        <i class="fas fa-user fa-3x text-white"></i>
+                    </div>
+                    <h5>{{ user.username }}</h5>
+                    {% if user.first_name or user.last_name %}
+                        <p class="text-muted">{{ user.first_name }} {{ user.last_name }}</p>
+                    {% endif %}
+                </div>
+
+                <table class="table table-sm">
+                    <tr>
+                        <td class="text-muted">用户ID:</td>
+                        <td>{{ user.id }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">邮箱:</td>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">状态:</td>
+                        <td>
+                            {% if user.is_active %}
+                                <span class="badge bg-success">活跃</span>
+                            {% else %}
+                                <span class="badge bg-secondary">禁用</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">权限:</td>
+                        <td>
+                            {% if user.is_superuser %}
+                                <span class="badge bg-danger">超级管理员</span>
+                            {% elif user.is_staff %}
+                                <span class="badge bg-warning">管理员</span>
+                            {% else %}
+                                <span class="badge bg-info">普通用户</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">注册时间:</td>
+                        <td>{{ user.date_joined|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">最后登录:</td>
+                        <td>
+                            {% if user.last_login %}
+                                {{ user.last_login|date:"Y-m-d H:i" }}
+                            {% else %}
+                                从未登录
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <!-- 用户统计 -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-check fa-2x text-info mb-2"></i>
+                        <h5 class="card-title">{{ bookings.count }}</h5>
+                        <p class="card-text text-muted">总预约数</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                        <h5 class="card-title">{{ reviews.count }}</h5>
+                        <p class="card-text text-muted">总评价数</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        {% with reviews.aggregate as rating %}
+                            <i class="fas fa-trophy fa-2x text-success mb-2"></i>
+                            <h5 class="card-title">{{ rating.rating__avg|floatformat:1|default:"0.0" }}</h5>
+                            <p class="card-text text-muted">平均评分</p>
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 最近预约 -->
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-calendar-check me-2"></i>最近预约
+                    <small class="text-muted">(最多显示10条)</small>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>景点</th>
+                                    <th>预约日期</th>
+                                    <th>人数</th>
+                                    <th>金额</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'admin_dashboard:booking_detail' booking.pk %}">
+                                                {{ booking.attraction.name }}
+                                            </a>
+                                        </td>
+                                        <td>{{ booking.visit_date|date:"Y-m-d" }}</td>
+                                        <td>{{ booking.total_people }}</td>
+                                        <td>¥{{ booking.total_price }}</td>
+                                        <td>
+                                            {% include 'admin_dashboard/partials/booking_status.html' %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'admin_dashboard:booking_detail' booking.pk %}"
+                                               class="btn btn-sm btn-outline-primary">查看</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if bookings.count > 10 %}
+                        <div class="text-center">
+                            <small class="text-muted">仅显示最近10条预约记录</small>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-calendar-times fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">暂无预约记录</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 最近评价 -->
+        <div class="card shadow">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-star me-2"></i>最近评价
+                    <small class="text-muted">(最多显示10条)</small>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if reviews %}
+                    {% for review in reviews %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="mb-0">
+                                        <a href="{% url 'admin_dashboard:review_detail' review.pk %}">
+                                            {{ review.attraction.name }}
+                                        </a>
+                                    </h6>
+                                    <div class="mb-1">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="fas fa-star text-warning"></i>
+                                            {% else %}
+                                                <i class="far fa-star text-warning"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <small class="text-muted ms-2">{{ review.created_at|date:"Y-m-d H:i" }}</small>
+                                    </div>
+                                </div>
+                                <div>
+                                    {% if review.is_approved %}
+                                        <span class="badge bg-success">已审核</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">待审核</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <p class="mb-2">{{ review.content|truncatechars:100 }}</p>
+                            <div>
+                                <a href="{% url 'admin_dashboard:review_detail' review.pk %}"
+                                   class="btn btn-sm btn-outline-primary">查看详情</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    {% if reviews.count > 10 %}
+                        <div class="text-center">
+                            <small class="text-muted">仅显示最近10条评价记录</small>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-comment-slash fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">暂无评价记录</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

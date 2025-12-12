@@ -1,0 +1,254 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}评价管理 - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-star me-2 text-warning"></i>评价管理
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+                <i class="fas fa-sync-alt me-1"></i>刷新
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 搜索和筛选 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="approved" class="form-label">审核状态</label>
+                        <select class="form-select" name="approved" id="approved">
+                            <option value="">全部状态</option>
+                            <option value="true" {% if status_filter == 'true' %}selected{% endif %}>已通过</option>
+                            <option value="false" {% if status_filter == 'false' %}selected{% endif %}>待审核</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-filter me-1"></i>筛选
+                            </button>
+                            {% if status_filter %}
+                                <a href="{% url 'admin_dashboard:review_list' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i>清除
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 评价列表 -->
+<div class="card shadow">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-warning">
+            评价列表
+            {% if status_filter %}
+                <small class="text-muted">(筛选结果)</small>
+            {% endif %}
+        </h6>
+        <span class="badge bg-warning">{{ page_obj.paginator.count }} 个评价</span>
+    </div>
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>用户</th>
+                            <th>景点</th>
+                            <th>评分</th>
+                            <th>评价内容</th>
+                            <th>评价时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for review in page_obj %}
+                            <tr>
+                                <td>{{ review.id }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-info rounded-circle d-flex align-items-center justify-content-center me-2">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ review.user.username }}</div>
+                                            <small class="text-muted">{{ review.user.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="{% url 'admin_dashboard:attraction_detail' review.attraction.pk %}">
+                                        {{ review.attraction.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="text-warning">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="text-muted ms-1">{{ review.rating }}.0</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="d-inline-block text-truncate" style="max-width: 200px;" title="{{ review.content }}">
+                                        {{ review.content }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ review.created_at|date:"Y-m-d H:i" }}</small>
+                                </td>
+                                <td>
+                                    {% if review.is_approved %}
+                                        <span class="badge bg-success">已通过</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">待审核</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{% url 'admin_dashboard:review_detail' review.pk %}"
+                                           class="btn btn-outline-primary" title="查看详情">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if not review.is_approved %}
+                                            <a href="{% url 'admin_dashboard:review_approve' review.pk %}"
+                                               class="btn btn-outline-success" title="通过评价"
+                                               onclick="return confirm('确定要通过这个评价吗？')">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                        {% endif %}
+                                        <a href="{% url 'admin_dashboard:review_delete' review.pk %}"
+                                           class="btn btn-outline-danger" title="删除评价"
+                                           onclick="return confirm('确定要删除这个评价吗？')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页 -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if status_filter %}&approved={{ status_filter }}{% endif %}">
+                                    <i class="fas fa-angle-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&approved={{ status_filter }}{% endif %}">
+                                    <i class="fas fa-angle-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if status_filter %}&approved={{ status_filter }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if status_filter %}&approved={{ status_filter }}{% endif %}">
+                                    <i class="fas fa-angle-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if status_filter %}&approved={{ status_filter }}{% endif %}">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-star-half-alt fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">
+                    {% if status_filter %}
+                        没有找到符合条件的评价
+                    {% else %}
+                        暂无评价数据
+                    {% endif %}
+                </h5>
+                {% if status_filter %}
+                    <p class="text-muted">
+                        <a href="{% url 'admin_dashboard:review_list' %}">清除筛选条件</a>
+                        查看所有评价
+                    </p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 统计信息 -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-warning">{{ page_obj.paginator.count }}</h5>
+                <p class="card-text text-muted">总评价数</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-warning">0</h5>
+                <p class="card-text text-muted">待审核</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-success">0</h5>
+                <p class="card-text text-muted">已通过</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-info">0</h5>
+                <p class="card-text text-muted">平均评分</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}预约详情 - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- 页面标题 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'attractions:list' %}">首页</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'bookings:list' %}">我的预约</a></li>
+                    <li class="breadcrumb-item active">预约详情</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold">预约详情</h1>
+        </div>
+    </div>
+
+    <!-- 预约信息 -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- 景点信息卡片 -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-map-marked-alt me-2"></i>景点信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            {% if booking.attraction.image %}
+                                <img src="{{ booking.attraction.image.url }}" alt="{{ booking.attraction.name }}"
+                                     class="img-fluid rounded">
+                            {% else %}
+                                <img src="{% static 'images/default-attraction.jpg' %}" alt="景点图片"
+                                     class="img-fluid rounded">
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <h4>{{ booking.attraction.name }}</h4>
+                            <p class="text-muted"><i class="fas fa-map-marker-alt me-2"></i>{{ booking.attraction.location }}</p>
+                            <p>{{ booking.attraction.description|truncatewords:30 }}</p>
+                            <div class="mt-3">
+                                <span class="badge bg-secondary me-2">{{ booking.attraction.category.name }}</span>
+                                <span class="badge bg-info">评分 {{ booking.attraction.rating }}/5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预约详情卡片 -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>预约详情</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted">订单号</label>
+                                <p class="fw-bold">#{{ booking.id }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">游览日期</label>
+                                <p class="fw-bold"><i class="fas fa-calendar me-2"></i>{{ booking.visit_date|date:"Y年m月d日" }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">预约状态</label>
+                                <p>
+                                    {% if booking.status == 'pending' %}
+                                        <span class="badge bg-warning">待确认</span>
+                                    {% elif booking.status == 'confirmed' %}
+                                        <span class="badge bg-success">已确认</span>
+                                    {% elif booking.status == 'cancelled' %}
+                                        <span class="badge bg-danger">已取消</span>
+                                    {% elif booking.status == 'completed' %}
+                                        <span class="badge bg-info">已完成</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted">游客人数</label>
+                                <p class="fw-bold">
+                                    <i class="fas fa-users me-2"></i>
+                                    成人: {{ booking.adult_count }}人
+                                    {% if booking.child_count > 0 %}
+                                        | 儿童: {{ booking.child_count }}人
+                                    {% endif %}
+                                    {% if booking.student_count > 0 %}
+                                        | 学生: {{ booking.student_count }}人
+                                    {% endif %}
+                                    <br>
+                                    <small class="text-muted">总计: {{ booking.number_of_visitors }}人</small>
+                                </p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">总价格</label>
+                                <p class="fw-bold text-success"><i class="fas fa-yen-sign me-2"></i>{{ booking.total_price }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">预约时间</label>
+                                <p class="fw-bold"><i class="fas fa-clock me-2"></i>{{ booking.created_at|date:"Y-m-d H:i" }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if booking.notes %}
+                        <div class="mt-3">
+                            <label class="form-label text-muted">备注信息</label>
+                            <p class="fw-bold">{{ booking.notes }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- 联系信息卡片 -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>联系信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">预约用户</label>
+                        <p class="fw-bold">{{ booking.user.username }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">联系电话</label>
+                        <p class="fw-bold"><i class="fas fa-phone me-2"></i>{{ booking.contact_phone }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">联系邮箱</label>
+                        <p class="fw-bold"><i class="fas fa-envelope me-2"></i>{{ booking.contact_email }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>操作</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'attractions:detail' booking.attraction.pk %}"
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>查看景点详情
+                        </a>
+
+                        {% if booking.status in 'pending,confirmed' %}
+                            <a href="{% url 'bookings:cancel' booking.pk %}"
+                               class="btn btn-outline-danger"
+                               onclick="return confirm('确定要取消这个预约吗？取消后将无法恢复！')">
+                                <i class="fas fa-times me-2"></i>取消预约
+                            </a>
+                        {% endif %}
+
+                        {% if booking.status == 'completed' %}
+                            <button class="btn btn-outline-success" disabled>
+                                <i class="fas fa-star me-2"></i>评价景点（即将上线）
+                            </button>
+                        {% endif %}
+
+                        <a href="{% url 'bookings:list' %}"
+                           class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>返回预约列表
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 温馨提示 -->
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>温馨提示</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="small mb-0">
+                        <li>请按照预约日期准时到达景点</li>
+                        <li>如需取消预约，请提前24小时操作</li>
+                        <li>到达景点时请出示预约订单号</li>
+                        <li>如有疑问请联系景点管理员</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

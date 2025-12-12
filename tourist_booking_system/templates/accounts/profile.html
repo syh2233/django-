@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}个人资料 - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- 页面标题 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'attractions:list' %}">首页</a></li>
+                    <li class="breadcrumb-item active">个人资料</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold">个人资料</h1>
+            <p class="lead">管理您的个人信息和账户设置</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 用户信息卡片 -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    {% if user.userprofile.avatar %}
+                        <img src="{{ user.userprofile.avatar.url }}"
+                             alt="用户头像"
+                             class="rounded-circle mb-3"
+                             style="width: 120px; height: 120px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-secondary mb-3 d-inline-flex align-items-center justify-content-center"
+                             style="width: 120px; height: 120px;">
+                            <i class="fas fa-user fa-3x text-white"></i>
+                        </div>
+                    {% endif %}
+                    <h5>{{ user.get_full_name|default:user.username }}</h5>
+                    <p class="text-muted">@{{ user.username }}</p>
+                    <p class="small text-muted">{{ user.email }}</p>
+
+                    <hr>
+
+                    <div class="text-start">
+                        <p class="small mb-1">
+                            <strong>注册时间:</strong> {{ user.date_joined|date:"Y-m-d" }}
+                        </p>
+                        {% if user.userprofile.phone %}
+                        <p class="small mb-1">
+                            <strong>手机号:</strong> {{ user.userprofile.phone }}
+                        </p>
+                        {% endif %}
+                        {% if user.userprofile.birth_date %}
+                        <p class="small mb-1">
+                            <strong>生日:</strong> {{ user.userprofile.birth_date|date:"Y-m-d" }}
+                        </p>
+                        {% endif %}
+                        {% if user.userprofile.gender %}
+                        <p class="small mb-1">
+                            <strong>性别:</strong>
+                            {% if user.userprofile.gender == 'male' %}男
+                            {% elif user.userprofile.gender == 'female' %}女
+                            {% else %}其他
+                            {% endif %}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-edit me-2"></i>编辑资料
+                        </a>
+                        <a href="{% url 'bookings:list' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-calendar-check me-2"></i>我的预约
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主要内容区域 -->
+        <div class="col-md-8">
+            <!-- 快速统计 -->
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                            <h5 class="card-title">总预约</h5>
+                            <p class="card-text display-6">{{ total_bookings }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h5 class="card-title">已完成</h5>
+                            <p class="card-text display-6">{{ completed_bookings }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                            <h5 class="card-title">我的评价</h5>
+                            <p class="card-text display-6">{{ total_reviews }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 最近预约 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">最近预约</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                        <div class="list-group list-group-flush">
+                            {% for booking in recent_bookings %}
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ booking.attraction.name }}</h6>
+                                        <small class="text-muted">预约时间: {{ booking.created_at|date:"Y-m-d H:i" }}</small>
+                                        {% if booking.visit_date %}
+                                        <br><small class="text-muted">游览日期: {{ booking.visit_date|date:"Y-m-d" }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-end">
+                                        {% if booking.status == 'pending' %}
+                                            <span class="badge bg-warning">待确认</span>
+                                        {% elif booking.status == 'confirmed' %}
+                                            <span class="badge bg-success">已确认</span>
+                                        {% elif booking.status == 'cancelled' %}
+                                            <span class="badge bg-danger">已取消</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ booking.status }}</span>
+                                        {% endif %}
+                                        <br><small class="text-muted">{{ booking.adult_count }}成人</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'bookings:list' %}" class="btn btn-outline-primary btn-sm">
+                                查看所有预约 <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-calendar-plus fa-2x mb-3"></i>
+                            <h6 class="alert-heading">还没有预约记录</h6>
+                            <p class="mb-0">去 <a href="{% url 'attractions:list' %}">景点列表</a> 选择您喜欢的景点进行预约</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 最近评价 -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">最近评价</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_reviews %}
+                        <div class="list-group list-group-flush">
+                            {% for review in recent_reviews %}
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">{{ review.attraction.name }}</h6>
+                                        <div class="mb-2">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= review.rating %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-muted"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <small class="text-muted ms-2">{{ review.rating }}/5</small>
+                                        </div>
+                                        <p class="mb-2 small text-truncate">{{ review.content }}</p>
+                                        <small class="text-muted">评价时间: {{ review.created_at|date:"Y-m-d" }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <a href="{% url 'reviews:detail' review.pk %}" class="btn btn-sm btn-outline-primary">
+                                            查看 <i class="fas fa-eye ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'reviews:my_reviews' %}" class="btn btn-outline-primary btn-sm">
+                                查看所有评价 <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-comment fa-2x mb-3"></i>
+                            <h6 class="alert-heading">还没有评价记录</h6>
+                            <p class="mb-0">游览景点后，欢迎分享您的体验和感受</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% load static %}
+{% if booking.status == 'pending' %}
+    <span class="badge bg-warning">待确认</span>
+{% elif booking.status == 'confirmed' %}
+    <span class="badge bg-info">已确认</span>
+{% elif booking.status == 'completed' %}
+    <span class="badge bg-success">已完成</span>
+{% elif booking.status == 'cancelled' %}
+    <span class="badge bg-danger">已取消</span>
+{% else %}
+    <span class="badge bg-secondary">{{ booking.status }}</span>
+{% endif %}

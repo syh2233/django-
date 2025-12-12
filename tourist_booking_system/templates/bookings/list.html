@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}我的预约 - 旅游景点预约系统{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- 页面标题 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'attractions:list' %}">首页</a></li>
+                    <li class="breadcrumb-item active">我的预约</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold">我的预约</h1>
+            <p class="lead">查看和管理您的预约记录</p>
+        </div>
+    </div>
+
+    <!-- 预约列表 -->
+    <div class="row">
+        <div class="col-12">
+            {% if bookings %}
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">预约记录 ({{ bookings|length }})</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>景点</th>
+                                    <th>游览日期</th>
+                                    <th>游客人数</th>
+                                    <th>总价格</th>
+                                    <th>状态</th>
+                                    <th>预约时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'attractions:detail' booking.attraction.pk %}"
+                                               class="text-decoration-none fw-bold">
+                                                {{ booking.attraction.name }}
+                                            </a>
+                                            <br>
+                                            <small class="text-muted">{{ booking.attraction.location }}</small>
+                                        </td>
+                                        <td>{{ booking.visit_date|date:"Y-m-d" }}</td>
+                                        <td>
+                                            {{ booking.number_of_visitors }}人
+                                            <br>
+                                            <small class="text-muted">
+                                                成人:{{ booking.adult_count }}
+                                                {% if booking.child_count > 0 %}
+                                                | 儿童:{{ booking.child_count }}
+                                                {% endif %}
+                                                {% if booking.student_count > 0 %}
+                                                | 学生:{{ booking.student_count }}
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                        <td class="text-success fw-bold">¥{{ booking.total_price }}</td>
+                                        <td>
+                                            {% if booking.status == 'pending' %}
+                                                <span class="badge bg-warning">待确认</span>
+                                            {% elif booking.status == 'confirmed' %}
+                                                <span class="badge bg-success">已确认</span>
+                                            {% elif booking.status == 'cancelled' %}
+                                                <span class="badge bg-danger">已取消</span>
+                                            {% elif booking.status == 'completed' %}
+                                                <span class="badge bg-info">已完成</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ booking.created_at|date:"m-d H:i" }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{% url 'bookings:detail' booking.pk %}"
+                                                   class="btn btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                {% if booking.status in 'pending,confirmed' %}
+                                                    <a href="{% url 'bookings:cancel' booking.pk %}"
+                                                       class="btn btn-outline-danger"
+                                                       onclick="return confirm('确定要取消这个预约吗？')">
+                                                        <i class="fas fa-times"></i>
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-calendar-plus fa-3x mb-3"></i>
+                    <h5 class="alert-heading">还没有预约记录</h5>
+                    <p class="mb-4">去景点列表选择您喜欢的景点进行预约</p>
+                    <a href="{% url 'attractions:list' %}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>浏览景点
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 返回按钮 -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>返回个人资料
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
