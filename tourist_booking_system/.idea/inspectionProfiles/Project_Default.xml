@@ -1,0 +1,27 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="Eslint" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="JSHint" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="elasticsearch" />
+          <option value="aiohttp" />
+          <option value="aiokafka" />
+          <option value="pandas" />
+          <option value="hdfs" />
+          <option value="pycrypto" />
+          <option value="demjson" />
+          <option value="grpcio-tools" />
+          <option value="grpc-gateway-protoc-gen-openapiv2" />
+          <option value="emoji" />
+          <option value="clickhouse_driver" />
+          <option value="mysql-connector-python" />
+          <option value="happybase" />
+          <option value="lxml_html_clean" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>

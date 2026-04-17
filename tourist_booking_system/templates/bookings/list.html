@@ -4,7 +4,6 @@
 
 {% block content %}
 <div class="container mt-4">
-    <!-- 页面标题 -->
     <div class="row mb-4">
         <div class="col-12">
             <nav aria-label="breadcrumb">
@@ -18,7 +17,6 @@
         </div>
     </div>
 
-    <!-- 预约列表 -->
     <div class="row">
         <div class="col-12">
             {% if bookings %}
@@ -43,25 +41,24 @@
                                 {% for booking in bookings %}
                                     <tr>
                                         <td>
-                                            <a href="{% url 'attractions:detail' booking.attraction.pk %}"
-                                               class="text-decoration-none fw-bold">
-                                                {{ booking.attraction.name }}
-                                            </a>
+                                            {% if booking.attraction_id %}
+                                                <a href="{% url 'attractions:detail' booking.attraction_id %}" class="text-decoration-none fw-bold">
+                                                    {{ booking.attraction.name|default:"景点数据缺失" }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted fw-bold">景点数据缺失</span>
+                                            {% endif %}
                                             <br>
-                                            <small class="text-muted">{{ booking.attraction.location }}</small>
+                                            <small class="text-muted">{{ booking.attraction.location|default:"-" }}</small>
                                         </td>
                                         <td>{{ booking.visit_date|date:"Y-m-d" }}</td>
                                         <td>
                                             {{ booking.number_of_visitors }}人
                                             <br>
                                             <small class="text-muted">
-                                                成人:{{ booking.adult_count }}
-                                                {% if booking.child_count > 0 %}
-                                                | 儿童:{{ booking.child_count }}
-                                                {% endif %}
-                                                {% if booking.student_count > 0 %}
-                                                | 学生:{{ booking.student_count }}
-                                                {% endif %}
+                                                成人: {{ booking.adult_count }}
+                                                {% if booking.child_count > 0 %}| 儿童: {{ booking.child_count }}{% endif %}
+                                                {% if booking.student_count > 0 %}| 学生: {{ booking.student_count }}{% endif %}
                                             </small>
                                         </td>
                                         <td class="text-success fw-bold">¥{{ booking.total_price }}</td>
@@ -74,19 +71,35 @@
                                                 <span class="badge bg-danger">已取消</span>
                                             {% elif booking.status == 'completed' %}
                                                 <span class="badge bg-info">已完成</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ booking.status }}</span>
+                                            {% endif %}
+
+                                            {% if booking.payment_status == 'unpaid' and booking.status != 'cancelled' %}
+                                                <span class="badge bg-secondary ms-1">未支付</span>
+                                            {% elif booking.payment_status == 'paid' %}
+                                                <span class="badge bg-primary ms-1">已支付</span>
+                                            {% elif booking.payment_status == 'refunded' %}
+                                                <span class="badge bg-dark ms-1">已退款</span>
                                             {% endif %}
                                         </td>
                                         <td>{{ booking.created_at|date:"m-d H:i" }}</td>
                                         <td>
                                             <div class="btn-group btn-group-sm" role="group">
-                                                <a href="{% url 'bookings:detail' booking.pk %}"
-                                                   class="btn btn-outline-primary">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                                {% if booking.status in 'pending,confirmed' %}
-                                                    <a href="{% url 'bookings:cancel' booking.pk %}"
-                                                       class="btn btn-outline-danger"
-                                                       onclick="return confirm('确定要取消这个预约吗？')">
+                                                {% if booking.id %}
+                                                    <a href="{% url 'bookings:detail' booking.id %}" class="btn btn-outline-primary" title="查看详情">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                {% endif %}
+
+                                                {% if booking.id and booking.payment_status == 'unpaid' and booking.status != 'cancelled' %}
+                                                    <a href="{% url 'bookings:pay' booking.id %}" class="btn btn-outline-success" title="去支付">
+                                                        <i class="fas fa-credit-card"></i>
+                                                    </a>
+                                                {% endif %}
+
+                                                {% if booking.id and booking.status != 'cancelled' and booking.status != 'completed' %}
+                                                    <a href="{% url 'bookings:cancel' booking.id %}" class="btn btn-outline-danger" onclick="return confirm('确定要取消这条预约吗？');">
                                                         <i class="fas fa-times"></i>
                                                     </a>
                                                 {% endif %}
@@ -111,7 +124,6 @@
         </div>
     </div>
 
-    <!-- 返回按钮 -->
     <div class="row mt-4">
         <div class="col-12">
             <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">

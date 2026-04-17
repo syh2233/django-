@@ -1,0 +1,31 @@
+uid=5_0 RootWebArea "用户注册 - 旅游景点预约系统" url="http://localhost:8000/accounts/register/"
+  uid=5_1 StaticText ""
+  uid=5_2 heading "加入我们" level="2"
+  uid=5_3 StaticText "开启您的旅行之旅"
+  uid=5_4 StaticText "发现美好景点，享受便捷预约服务"
+  uid=5_1 StaticText ""
+  uid=5_5 heading "用户注册" level="3"
+  uid=5_6 StaticText "创建您的账户，开启精彩旅程"
+  uid=5_1 StaticText ""
+  uid=5_7 StaticText "姓氏"
+  uid=5_8 textbox " 姓氏" required
+  uid=5_1 StaticText ""
+  uid=5_9 StaticText "名字"
+  uid=5_10 textbox " 名字" required
+  uid=5_1 StaticText ""
+  uid=5_11 StaticText "用户名"
+  uid=5_12 textbox " 用户名" focusable focused required
+  uid=5_13 StaticText "用户名只能包含字母、数字和@/./+/-/_字符"
+  uid=5_1 StaticText ""
+  uid=5_14 StaticText "邮箱地址"
+  uid=5_15 textbox " 邮箱地址" required
+  uid=5_1 StaticText ""
+  uid=5_16 StaticText "密码"
+  uid=5_17 textbox " 密码" required
+  uid=5_1 StaticText ""
+  uid=5_18 StaticText "确认密码"
+  uid=5_19 textbox " 确认密码" required
+  uid=5_20 button " 注册账号"
+  uid=5_21 StaticText "已有账号？ "
+  uid=5_22 link "立即登录" url="http://localhost:8000/accounts/login/"
+    uid=5_23 StaticText "立即登录"

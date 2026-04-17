@@ -238,9 +238,12 @@
 
                         <!-- 提交按钮 -->
                         <div class="text-center">
-                            <button type="submit" class="btn btn-book btn-lg">
+                            <button type="submit" class="btn btn-book btn-lg" id="submitBtn">
                                 <i class="fas fa-check-circle me-2"></i>确认预约
                             </button>
+                            <div id="duplicateWarning" class="alert alert-danger mt-3 d-none" role="alert">
+                                您已预约该景点在该日期的门票，请勿重复预约。
+                            </div>
                             <a href="{% url 'attractions:detail' attraction.id %}" class="btn btn-outline-secondary btn-lg ms-3">
                                 <i class="fas fa-arrow-left me-2"></i>返回详情
                             </a>
@@ -317,6 +320,45 @@
 // 设置最小日期为今天
 document.getElementById('visit_date').min = new Date().toISOString().split('T')[0];
 
+const submitBtn = document.getElementById('submitBtn');
+const duplicateWarning = document.getElementById('duplicateWarning');
+
+let lastDuplicateAlertForDate = null;
+
+async function checkDuplicateBooking() {
+    const visitDate = document.getElementById('visit_date').value;
+    if (!visitDate) {
+        submitBtn.disabled = false;
+        duplicateWarning.classList.add('d-none');
+        lastDuplicateAlertForDate = null;
+        return;
+    }
+
+    try {
+        const resp = await fetch(
+            "{% url 'bookings:check_duplicate' attraction.id %}?visit_date=" + encodeURIComponent(visitDate),
+            { credentials: 'same-origin' }
+        );
+        const data = await resp.json();
+        const isDuplicate = !!(data && data.ok && data.duplicate);
+
+        submitBtn.disabled = isDuplicate;
+        duplicateWarning.classList.toggle('d-none', !isDuplicate);
+
+        if (isDuplicate && lastDuplicateAlertForDate !== visitDate) {
+            lastDuplicateAlertForDate = visitDate;
+            alert('您已预约该景点在该日期的门票，请勿重复预约。');
+        }
+        if (!isDuplicate) {
+            lastDuplicateAlertForDate = null;
+        }
+    } catch (e) {
+        // 请求失败时不阻止提交，后端仍会校验并提示
+        submitBtn.disabled = false;
+        duplicateWarning.classList.add('d-none');
+    }
+}
+
 // 价格计算
 function calculateTotal() {
     const adultCount = parseInt(document.getElementById('adult_count').value) || 0;
@@ -353,9 +395,17 @@ function calculateTotal() {
 document.getElementById('adult_count').addEventListener('input', calculateTotal);
 document.getElementById('child_count')?.addEventListener('input', calculateTotal);
 document.getElementById('student_count')?.addEventListener('input', calculateTotal);
+document.getElementById('visit_date').addEventListener('change', checkDuplicateBooking);
+document.getElementById('visit_date').addEventListener('input', checkDuplicateBooking);
 
 // 表单提交验证
 document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    if (submitBtn.disabled) {
+        e.preventDefault();
+        alert('您已预约该景点在该日期的门票，请勿重复预约。');
+        return false;
+    }
+
     const totalPeople = parseInt(document.getElementById('adult_count').value) +
                        (parseInt(document.getElementById('child_count')?.value || 0)) +
                        (parseInt(document.getElementById('student_count')?.value || 0));

@@ -1,0 +1,71 @@
+<mxGraphModel dx="1000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    
+    <!-- Client -->
+    <mxCell id="client" value="用户浏览器" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+      <mxGeometry x="40" y="160" width="120" height="60" as="geometry" />
+    </mxCell>
+    
+    <!-- Django Framework Box -->
+    <mxCell id="django" value="Django 框架" style="swimlane;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="240" y="40" width="440" height="320" as="geometry" />
+    </mxCell>
+    
+    <!-- URL Router -->
+    <mxCell id="url" value="URL 路由 (URLConf)" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="django">
+      <mxGeometry x="40" y="120" width="120" height="60" as="geometry" />
+    </mxCell>
+    
+    <!-- View -->
+    <mxCell id="view" value="视图 (View)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="django">
+      <mxGeometry x="240" y="120" width="120" height="60" as="geometry" />
+    </mxCell>
+    
+    <!-- Model -->
+    <mxCell id="model" value="模型 (Model)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="django">
+      <mxGeometry x="240" y="40" width="120" height="60" as="geometry" />
+    </mxCell>
+    
+    <!-- Template -->
+    <mxCell id="template" value="模板 (Template)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="django">
+      <mxGeometry x="240" y="220" width="120" height="60" as="geometry" />
+    </mxCell>
+    
+    <!-- DB -->
+    <mxCell id="db" value="MySQL 数据库" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+      <mxGeometry x="720" y="30" width="80" height="80" as="geometry" />
+    </mxCell>
+    
+    <!-- Edges -->
+    <mxCell id="e1" value="HTTP 请求" style="endArrow=classic;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="client" target="url">
+      <mxGeometry width="50" height="50" relative="1" as="geometry" />
+    </mxCell>
+    
+    <mxCell id="e2" value="匹配路由" style="endArrow=classic;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="django" source="url" target="view">
+      <mxGeometry width="50" height="50" relative="1" as="geometry" />
+    </mxCell>
+    
+    <mxCell id="e3" value="CRUD 操作" style="endArrow=classic;startArrow=classic;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="django" source="view" target="model">
+      <mxGeometry width="50" height="50" relative="1" as="geometry" />
+    </mxCell>
+    
+    <mxCell id="e4" value="ORM" style="endArrow=classic;startArrow=classic;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="model" target="db">
+      <mxGeometry width="50" height="50" relative="1" as="geometry" />
+    </mxCell>
+    
+    <mxCell id="e5" value="渲染数据" style="endArrow=classic;startArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="django" source="view" target="template">
+      <mxGeometry width="50" height="50" relative="1" as="geometry" />
+    </mxCell>
+    
+    <mxCell id="e6" value="HTTP 响应 (HTML)" style="endArrow=classic;html=1;exitX=0;exitY=0.5;entryX=0.5;entryY=1;edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="template" target="client">
+      <mxGeometry width="50" height="50" relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="100" y="260" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    
+  </root>
+</mxGraphModel>

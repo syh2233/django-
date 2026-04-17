@@ -44,7 +44,7 @@
                             <tbody>
                                 {% for revenue in monthly_revenue %}
                                     <tr>
-                                        <td>{{ revenue.created_at__month }}月</td>
+                                        <td>{{ revenue.paid_at__month }}月</td>
                                         <td>
                                             <span class="text-success fw-bold">¥{{ revenue.revenue|default:0 }}</span>
                                         </td>
@@ -68,9 +68,9 @@
                             {% for revenue in monthly_revenue %}
                                 <div class="d-flex flex-column align-items-center mx-2" style="flex: 1;">
                                     <div class="bg-success" style="height: {% if revenue.revenue %}{{ revenue.revenue|floatformat:0 }}{% else %}2{% endif %}px; width: 40px; min-height: 2px;"
-                                         title="{{ revenue.created_at__month }}月: ¥{{ revenue.revenue|default:0 }}"></div>
+                                         title="{{ revenue.paid_at__month }}月: ¥{{ revenue.revenue|default:0 }}"></div>
                                     <small class="text-muted mt-1" style="font-size: 11px;">
-                                        {{ revenue.created_at__month }}月
+                                        {{ revenue.paid_at__month }}月
                                     </small>
                                 </div>
                             {% endfor %}
@@ -80,7 +80,7 @@
                     <div class="text-center py-3">
                         <i class="fas fa-chart-line fa-2x text-muted mb-2"></i>
                         <p class="text-muted mb-0">暂无收入数据</p>
-                        <small class="text-muted">只有已完成的预约才会产生收入</small>
+                        <small class="text-muted">只有已支付的预约才会产生收入</small>
                     </div>
                 {% endif %}
             </div>
@@ -217,11 +217,7 @@
         <div class="card text-center">
             <div class="card-body">
                 <h5 class="text-primary">
-                    {% if monthly_revenue %}
-                        ¥0
-                    {% else %}
-                        ¥0
-                    {% endif %}
+                    ¥{{ total_revenue|default:0 }}
                 </h5>
                 <p class="card-text text-muted">总收入</p>
             </div>
@@ -243,9 +239,9 @@
                     <div class="col-md-6">
                         <h6 class="text-muted mb-2">统计范围</h6>
                         <ul class="mb-3">
-                            <li>仅统计已完成预约的收入</li>
-                            <li>月度收入按预约创建时间统计</li>
-                            <li>景点收入包含所有已完成预约</li>
+                            <li>仅统计已支付预约的收入</li>
+                            <li>月度收入按支付时间统计</li>
+                            <li>景点收入包含所有已支付预约</li>
                             <li>数据实时更新</li>
                         </ul>
                     </div>

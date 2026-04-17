@@ -77,10 +77,18 @@ def create_categories_and_attractions_safe(apps, schema_editor):
     # 安全创建分类 - 只创建不存在的
     categories = []
     for cat_data in categories_data:
-        category, created = Category.objects.get_or_create(
-            slug=cat_data['slug'],
-            defaults=cat_data
-        )
+        created = False
+        category = Category.objects.filter(slug=cat_data['slug']).first()
+        if category is None:
+            category = Category.objects.filter(name=cat_data['name']).first()
+            if category is not None and category.slug != cat_data['slug']:
+                if not Category.objects.filter(slug=cat_data['slug']).exists():
+                    category.slug = cat_data['slug']
+                    category.save(update_fields=['slug'])
+
+        if category is None:
+            category = Category.objects.create(**cat_data)
+            created = True
         if created:
             print(f"创建分类: {category.name}")
         categories.append(category)

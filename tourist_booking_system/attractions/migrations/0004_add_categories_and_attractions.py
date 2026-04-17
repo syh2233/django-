@@ -77,7 +77,16 @@ def create_categories_and_attractions(apps, schema_editor):
     # 创建分类
     categories = []
     for cat_data in categories_data:
-        category = Category.objects.create(**cat_data)
+        category = Category.objects.filter(slug=cat_data['slug']).first()
+        if category is None:
+            category = Category.objects.filter(name=cat_data['name']).first()
+            if category is not None and category.slug != cat_data['slug']:
+                if not Category.objects.filter(slug=cat_data['slug']).exists():
+                    category.slug = cat_data['slug']
+                    category.save(update_fields=['slug'])
+
+        if category is None:
+            category = Category.objects.create(**cat_data)
         categories.append(category)
 
     # 景点测试数据
@@ -681,7 +690,10 @@ def create_categories_and_attractions(apps, schema_editor):
 
     # 创建景点
     for attraction_data in attractions_data:
-        Attraction.objects.create(**attraction_data)
+        Attraction.objects.get_or_create(
+            slug=attraction_data['slug'],
+            defaults=attraction_data,
+        )
 
     # 再添加一些随机的测试数据，让每个分类都有更多景点
     additional_attractions = [
@@ -775,7 +787,10 @@ def create_categories_and_attractions(apps, schema_editor):
     ]
 
     for attraction_data in additional_attractions:
-        Attraction.objects.create(**attraction_data)
+        Attraction.objects.get_or_create(
+            slug=attraction_data['slug'],
+            defaults=attraction_data,
+        )
 
 
 def reverse_create_categories_and_attractions(apps, schema_editor):
@@ -797,6 +812,6 @@ class Migration(migrations.Migration):
     operations = [
         migrations.RunPython(
             create_categories_and_attractions,
-            reverse_create_categories_and_attractions,
+            migrations.RunPython.noop,
         ),
     ]

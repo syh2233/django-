@@ -1,0 +1,53 @@
+<mxGraphModel dx="1000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    
+    <!-- Settings Class -->
+    <mxCell id="settings" value="Settings" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLastChild=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="320" y="40" width="160" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="settings_attr" value="+INSTALLED_APPS&#10;+DATABASES" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" vertex="1" parent="settings">
+      <mxGeometry y="26" width="160" height="54" as="geometry" />
+    </mxCell>
+
+    <!-- Apps Class -->
+    <mxCell id="apps" value="Apps" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLastChild=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="120" y="200" width="160" height="120" as="geometry" />
+    </mxCell>
+    <mxCell id="apps_attr" value="+accounts&#10;+attractions&#10;+bookings&#10;+reviews&#10;+admin_dashboard" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" vertex="1" parent="apps">
+      <mxGeometry y="26" width="160" height="94" as="geometry" />
+    </mxCell>
+
+    <!-- DatabaseConfig Class -->
+    <mxCell id="dbconfig" value="DatabaseConfig" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLastChild=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="520" y="200" width="180" height="100" as="geometry" />
+    </mxCell>
+    <mxCell id="dbconfig_attr" value="+ENGINE: mysql&#10;+NAME: tourist_booking_db&#10;+HOST: localhost&#10;+PORT: 3306" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" vertex="1" parent="dbconfig">
+      <mxGeometry y="26" width="180" height="74" as="geometry" />
+    </mxCell>
+
+    <!-- Connections -->
+    <mxCell id="e1" value="注册应用" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=bottom;rounded=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="settings" target="apps">
+      <mxGeometry x="-0.0526" y="20" width="160" relative="1" as="geometry">
+        <mxPoint x="320" y="80" as="sourcePoint" />
+        <mxPoint x="480" y="80" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="200" y="80" />
+        </Array>
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e2" value="数据库配置" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=right;verticalAlign=bottom;rounded=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="settings" target="dbconfig">
+      <mxGeometry x="0.0526" y="20" width="160" relative="1" as="geometry">
+        <mxPoint x="480" y="80" as="sourcePoint" />
+        <mxPoint x="640" y="80" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="610" y="80" />
+        </Array>
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    
+  </root>
+</mxGraphModel>

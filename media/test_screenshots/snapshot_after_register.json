@@ -1,0 +1,23 @@
+uid=6_0 RootWebArea "用户登录 - 旅游景点预约系统" url="http://localhost:8000/accounts/login/"
+  uid=6_1 StaticText ""
+  uid=6_2 heading "旅游景点预约系统" level="2"
+  uid=6_3 StaticText "发现美好 • 畅享旅行 • 轻松预约"
+  uid=6_4 StaticText "探索精彩世界，从这里开始"
+  uid=6_1 StaticText ""
+  uid=6_5 heading "用户登录" level="3"
+  uid=6_6 StaticText "欢迎回来，请登录您的账户"
+  uid=6_7 StaticText "注册成功！请登录。"
+  uid=6_8 button
+  uid=6_1 StaticText ""
+  uid=6_9 StaticText "用户名"
+  uid=6_10 textbox " 用户名" required
+  uid=6_1 StaticText ""
+  uid=6_11 StaticText "密码"
+  uid=6_12 textbox " 密码" required
+  uid=6_13 link " 忘记密码？" url="http://localhost:8000/password_reset/"
+    uid=6_1 StaticText ""
+    uid=6_14 StaticText "忘记密码？"
+  uid=6_15 button " 登录"
+  uid=6_16 StaticText "还没有账号？ "
+  uid=6_17 link "立即注册" url="http://localhost:8000/accounts/register/"
+    uid=6_18 StaticText "立即注册"

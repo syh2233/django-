@@ -58,14 +58,14 @@ def search_home(request):
         elif sort_by == 'price_high':
             results = results.order_by('-min_price')
         elif sort_by == 'rating':
-            results = results.order_by('-rating')
+            results = results.order_by('-rating', '-view_count', 'id')
         elif sort_by == 'popular':
-            results = results.order_by('-view_count')
+            results = results.order_by_hot()
         else:  # relevant
             if query:
-                results = results.order_by('-rating')
+                results = results.order_by('-rating', '-view_count', 'id')
             else:
-                results = results.order_by('-created_at')
+                results = results.order_by('-created_at', '-id')
 
         # 分页
         paginator = Paginator(results, 12)

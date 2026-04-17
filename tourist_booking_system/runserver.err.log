@@ -1,0 +1,304 @@
+Internal Server Error: /
+Traceback (most recent call last):
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: attractions_attraction
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\tourist_booking_system\attractions\views.py", line 22, in attraction_list
+    page_obj = paginator.get_page(page_number)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 85, in get_page
+    return self.page(number)
+           ^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 89, in page
+    number = self.validate_number(number)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 70, in validate_number
+    if number > self.num_pages:
+                ^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 116, in num_pages
+    if self.count == 0 and not self.allow_empty_first_page:
+       ^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 110, in count
+    return c()
+           ^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\query.py", line 606, in count
+    return self.query.get_count(using=self.db)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\query.py", line 644, in get_count
+    return obj.get_aggregation(using, {"__count": Count("*")})["__count"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\query.py", line 626, in get_aggregation
+    result = compiler.execute_sql(SINGLE)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1623, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: no such table: attractions_attraction
+[19/Mar/2026 12:57:55] "GET / HTTP/1.1" 500 164959
+[19/Mar/2026 12:57:55,524] - Broken pipe from ('127.0.0.1', 27353)
+Internal Server Error: /
+Traceback (most recent call last):
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: attractions_attraction
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\tourist_booking_system\attractions\views.py", line 22, in attraction_list
+    page_obj = paginator.get_page(page_number)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 85, in get_page
+    return self.page(number)
+           ^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 89, in page
+    number = self.validate_number(number)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 70, in validate_number
+    if number > self.num_pages:
+                ^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 116, in num_pages
+    if self.count == 0 and not self.allow_empty_first_page:
+       ^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 110, in count
+    return c()
+           ^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\query.py", line 606, in count
+    return self.query.get_count(using=self.db)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\query.py", line 644, in get_count
+    return obj.get_aggregation(using, {"__count": Count("*")})["__count"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\query.py", line 626, in get_aggregation
+    result = compiler.execute_sql(SINGLE)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1623, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: no such table: attractions_attraction
+[19/Mar/2026 12:58:26] "GET / HTTP/1.1" 500 164959
+[19/Mar/2026 12:58:26,465] - Broken pipe from ('127.0.0.1', 27404)
+Internal Server Error: /
+Traceback (most recent call last):
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: attractions_attraction
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\tourist_booking_system\attractions\views.py", line 22, in attraction_list
+    page_obj = paginator.get_page(page_number)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 85, in get_page
+    return self.page(number)
+           ^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 89, in page
+    number = self.validate_number(number)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 70, in validate_number
+    if number > self.num_pages:
+                ^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 116, in num_pages
+    if self.count == 0 and not self.allow_empty_first_page:
+       ^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 110, in count
+    return c()
+           ^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\query.py", line 606, in count
+    return self.query.get_count(using=self.db)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\query.py", line 644, in get_count
+    return obj.get_aggregation(using, {"__count": Count("*")})["__count"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\query.py", line 626, in get_aggregation
+    result = compiler.execute_sql(SINGLE)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1623, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: no such table: attractions_attraction
+[19/Mar/2026 12:58:29] "GET / HTTP/1.1" 500 167537
+Not Found: /favicon.ico
+[19/Mar/2026 12:58:29] "GET /favicon.ico HTTP/1.1" 404 4884
+Internal Server Error: /
+Traceback (most recent call last):
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: attractions_attraction
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\tourist_booking_system\attractions\views.py", line 22, in attraction_list
+    page_obj = paginator.get_page(page_number)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 85, in get_page
+    return self.page(number)
+           ^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 89, in page
+    number = self.validate_number(number)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 70, in validate_number
+    if number > self.num_pages:
+                ^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 116, in num_pages
+    if self.count == 0 and not self.allow_empty_first_page:
+       ^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\utils\functional.py", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\core\paginator.py", line 110, in count
+    return c()
+           ^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\query.py", line 606, in count
+    return self.query.get_count(using=self.db)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\query.py", line 644, in get_count
+    return obj.get_aggregation(using, {"__count": Count("*")})["__count"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\query.py", line 626, in get_aggregation
+    result = compiler.execute_sql(SINGLE)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1623, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\手动D\毕设\基于Django的旅游景点预约系统设计与实现\.venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 360, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: no such table: attractions_attraction
+[19/Mar/2026 12:58:41] "GET / HTTP/1.1" 500 167674

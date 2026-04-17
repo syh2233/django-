@@ -96,7 +96,7 @@
 <body>
 
 <!-- 导航栏 -->
-{% if user.is_authenticated and user.is_staff %}
+{% if request.user.is_authenticated and request.user.is_staff %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container-fluid">
         <a class="navbar-brand" href="{% url 'admin_dashboard:dashboard' %}">
@@ -107,7 +107,7 @@
             <div class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
                    data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="fas fa-user-circle me-2"></i>{{ user.username }}
+                    <i class="fas fa-user-circle me-2"></i>{{ request.user.username }}
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                     <li><a class="dropdown-item" href="{% url 'admin_dashboard:logout' %}">

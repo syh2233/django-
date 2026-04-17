@@ -248,6 +248,8 @@ def booking_confirm(request, pk):
 
     if booking.status == 'pending':
         booking.status = 'confirmed'
+        if not booking.confirmed_at:
+            booking.confirmed_at = timezone.now()
         booking.save()
         messages.success(request, f'预约 #{booking.id} 已确认！')
 
@@ -261,6 +263,9 @@ def booking_cancel(request, pk):
 
     if booking.status == 'pending' or booking.status == 'confirmed':
         booking.status = 'cancelled'
+        if getattr(booking, 'payment_status', None) == 'paid':
+            booking.payment_status = 'refunded'
+            booking.refunded_at = timezone.now()
         booking.save()
         messages.success(request, f'预约 #{booking.id} 已取消！')
 
@@ -356,7 +361,7 @@ def statistics(request):
         confirmed=Count('id', filter=Q(status='confirmed')),
         completed=Count('id', filter=Q(status='completed')),
         cancelled=Count('id', filter=Q(status='cancelled')),
-        total_revenue=Sum('total_price', filter=Q(status='completed'))
+        total_revenue=Sum('total_price', filter=Q(payment_status='paid'))
     )
 
     # 评价统计
@@ -421,19 +426,22 @@ def booking_statistics(request):
 def revenue_statistics(request):
     """收入统计详情"""
 
+    total_revenue = Booking.objects.filter(payment_status='paid').aggregate(total=Sum('total_price'))['total'] or 0
+
     # 收入统计（按月份）
     monthly_revenue = Booking.objects.filter(
-        status='completed'
-    ).values('created_at__month').annotate(
+        payment_status='paid'
+    ).values('paid_at__month').annotate(
         revenue=Sum('total_price')
-    ).order_by('created_at__month')
+    ).order_by('paid_at__month')
 
     # 热门景点收入
     top_revenue_attractions = Attraction.objects.annotate(
-        revenue=Sum('booking__total_price', filter=Q(booking__status='completed'))
+        revenue=Sum('booking__total_price', filter=Q(booking__payment_status='paid'))
     ).order_by('-revenue')[:10]
 
     return render(request, 'admin_dashboard/revenue_statistics.html', {
         'monthly_revenue': monthly_revenue,
         'top_revenue_attractions': top_revenue_attractions,
+        'total_revenue': total_revenue,
     })

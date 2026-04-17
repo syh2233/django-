@@ -8,19 +8,13 @@ def attraction_list(request):
     # 获取所有景点类别
     categories = Category.objects.all()
 
-    # 获取推荐景点（评分最高的前8个）
-    featured_attractions = Attraction.objects.filter(
-        is_active=True
-    ).order_by('-created_at')[:8]
-
-    # 获取热门景点（按推荐状态排序的前6个）
-    popular_attractions = Attraction.objects.filter(
-        is_active=True,
-        is_featured=True
-    ).order_by('-created_at')[:6]
+    # 热门/人气景点：使用统一的客观规则排序，确保所有用户看到一致结果
+    hot_attractions = Attraction.objects.hot()
+    featured_attractions = hot_attractions[:8]
+    popular_attractions = hot_attractions[:6]
 
     # 获取最新添加的景点（用于分页显示）
-    all_attractions = Attraction.objects.filter(is_active=True).order_by('-created_at')
+    all_attractions = Attraction.objects.filter(is_active=True).order_by('-created_at', '-id')
 
     # 分页
     paginator = Paginator(all_attractions, 12)
@@ -47,7 +41,7 @@ def attraction_detail(request, pk):
     similar_attractions = Attraction.objects.filter(
         category=attraction.category,
         is_active=True
-    ).exclude(pk=attraction.pk).order_by('-view_count')[:3]
+    ).exclude(pk=attraction.pk).order_by('-view_count', '-rating', 'id')[:3]
 
     # 获取用户评价
     from reviews.models import Review

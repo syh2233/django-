@@ -147,10 +147,10 @@
         <div class="row">
             {% for attraction in featured_attractions %}
             <div class="col-md-3 mb-4">
-                <div class="card attraction-card h-100 {% if attraction.is_featured %}featured-card{% endif %}">
+                <div class="card attraction-card h-100 featured-card">
                     <div class="position-relative">
-                        {% if attraction.image %}
-                        <img src="{{ attraction.image.url }}" class="card-img-top attraction-img" alt="{{ attraction.name }}">
+                        {% if attraction.image_url %}
+                        <img src="{{ attraction.image_url }}" class="card-img-top attraction-img" alt="{{ attraction.name }}">
                         {% else %}
                         <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
                              class="card-img-top attraction-img" alt="{{ attraction.name }}">
@@ -267,8 +267,8 @@
             <div class="col-md-4 mb-4">
                 <div class="card attraction-card h-100">
                     <div class="position-relative">
-                        {% if attraction.image %}
-                        <img src="{{ attraction.image.url }}" class="card-img-top attraction-img" alt="{{ attraction.name }}">
+                        {% if attraction.image_url %}
+                        <img src="{{ attraction.image_url }}" class="card-img-top attraction-img" alt="{{ attraction.name }}">
                         {% else %}
                         <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
                              class="card-img-top attraction-img" alt="{{ attraction.name }}">

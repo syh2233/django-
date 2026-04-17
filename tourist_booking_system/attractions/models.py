@@ -1,5 +1,26 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db.models import Count, Q
+
+
+class AttractionQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(is_active=True)
+
+    def with_popularity(self):
+        return self.annotate(
+            booking_count=Count(
+                'booking',
+                filter=Q(booking__status__in=['confirmed', 'completed']),
+                distinct=True,
+            ),
+        )
+
+    def order_by_hot(self):
+        return self.with_popularity().order_by('-booking_count', '-view_count', '-rating', 'id')
+
+    def hot(self):
+        return self.active().order_by_hot()
 
 class Category(models.Model):
     """景点分类"""
@@ -59,6 +80,8 @@ class Attraction(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='更新时间')
 
+    objects = AttractionQuerySet.as_manager()
+
     class Meta:
         verbose_name = '景点'
         verbose_name_plural = '景点'
@@ -83,3 +106,18 @@ class Attraction(models.Model):
         if reviews:
             return sum(review.rating for review in reviews) / len(reviews)
         return 0
+
+    @property
+    def image_url(self):
+        """获取图片URL，支持本地文件和外部URL"""
+        if self.image:
+            # 如果是外部URL（http开头），直接返回
+            if str(self.image).startswith('http'):
+                return str(self.image)
+            # 否则使用Django的url方法
+            try:
+                return self.image.url
+            except:
+                return None
+        # 默认占位图
+        return 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=1200'

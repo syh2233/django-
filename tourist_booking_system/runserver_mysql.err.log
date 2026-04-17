@@ -1,0 +1,30 @@
+[20/Mar/2026 01:08:07] "GET / HTTP/1.1" 200 72930
+[20/Mar/2026 01:08:07,340] - Broken pipe from ('127.0.0.1', 2497)
+[20/Mar/2026 01:08:35] "GET / HTTP/1.1" 200 72930
+[20/Mar/2026 01:08:35] "GET /media/attraction_images/bird-nest-1.jpg HTTP/1.1" 200 43257
+[20/Mar/2026 01:08:35] "GET /media/attraction_images/huangshan-mountain-1_7GRlbuZ.jpg HTTP/1.1" 200 27354
+[20/Mar/2026 01:08:35] "GET /media/attraction_images/forbidden-city-1.jpg HTTP/1.1" 200 110755
+[20/Mar/2026 01:08:35] "GET /media/attraction_images/universal-beijing-1.jpg HTTP/1.1" 200 154379
+[20/Mar/2026 01:08:35] "GET /media/attraction_images/gulangyu-island-1.jpg HTTP/1.1" 200 29551
+[20/Mar/2026 01:08:35] "GET /media/attraction_images/shanghai-disneyland-1.jpg HTTP/1.1" 200 91710
+[20/Mar/2026 01:08:35] "GET /static/css/style.css HTTP/1.1" 200 1797
+[20/Mar/2026 01:08:35] "GET /static/js/main.js HTTP/1.1" 200 3152
+Not Found: /favicon.ico
+[20/Mar/2026 01:08:36] "GET /favicon.ico HTTP/1.1" 404 4884
+[20/Mar/2026 01:09:10] "GET /search/?q=%E9%BB%84%E5%B1%B1 HTTP/1.1" 200 20599
+[20/Mar/2026 01:09:33] "GET /3/ HTTP/1.1" 200 26962
+[20/Mar/2026 01:09:33] "GET /media/attraction_images/jiuzhaigou-valley-1.jpg HTTP/1.1" 200 65992
+[20/Mar/2026 01:10:34] "GET /accounts/login/ HTTP/1.1" 200 4832
+[20/Mar/2026 01:11:26] "POST /accounts/login/ HTTP/1.1" 302 0
+[20/Mar/2026 01:11:26] "GET / HTTP/1.1" 200 74067
+[20/Mar/2026 01:11:40] "GET /bookings/create/3/ HTTP/1.1" 200 19629
+[20/Mar/2026 01:14:02] "POST /bookings/create/3/ HTTP/1.1" 302 0
+[20/Mar/2026 01:14:02] "GET /bookings/pay/7/ HTTP/1.1" 200 6573
+[20/Mar/2026 01:14:40] "POST /bookings/pay/7/confirm/ HTTP/1.1" 302 0
+[20/Mar/2026 01:14:40] "GET /bookings/7/ HTTP/1.1" 200 12313
+[20/Mar/2026 01:14:53] "GET /bookings/ HTTP/1.1" 200 19165
+[20/Mar/2026 01:15:43] "GET /admin_dashboard/ HTTP/1.1" 200 22057
+[20/Mar/2026 01:16:29] "GET /admin_dashboard/attractions/ HTTP/1.1" 200 79792
+[20/Mar/2026 01:17:19] "GET /admin_dashboard/bookings/ HTTP/1.1" 200 27304
+[20/Mar/2026 01:18:28] "GET /admin_dashboard/statistics/ HTTP/1.1" 200 19372
+[20/Mar/2026 01:25:42,400] - Broken pipe from ('127.0.0.1', 24052)
